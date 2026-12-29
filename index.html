@@ -29,7 +29,7 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <h2>Entrar</h2>
 <label>Email</label><input id="email" type="email" value="paulosavanasmkt@gmail.com" autocomplete="username">
 <label>Palavra-passe</label><input id="pass" type="password" autocomplete="current-password">
-<button id="btnLogin">Entrar</button>
+<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar de mim neste telemóvel</label><button id="btnLogin">Entrar</button>
 <div id="msg"></div>
 </section>
 <section id="app" class="hidden">
@@ -53,7 +53,8 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 </section>
 </main>
 <script>
-const sb = supabase.createClient("https://gooeuxlmfllfcjnaxrjl.supabase.co","sb_publishable_mCHod-3GkmyrycLqmmcxCw_k9dLhFxB");
+const lembrarGuardado=localStorage.getItem("lembrar")!=="0";
+const sb = supabase.createClient("https://gooeuxlmfllfcjnaxrjl.supabase.co","sb_publishable_mCHod-3GkmyrycLqmmcxCw_k9dLhFxB",{auth:{persistSession:true,storage:lembrarGuardado?localStorage:sessionStorage}});
 const $=id=>document.getElementById(id);
 const eur=(v,c="EUR")=>Number(v).toLocaleString("pt-PT",{style:"currency",currency:c||"EUR"});
 let ALL=[];
@@ -71,7 +72,7 @@ async function show(user){
   $("app").classList.toggle("hidden",!user);
   if(user) await refresh();
 }
-$("btnLogin").onclick=async()=>{
+$("btnLogin").onclick=async()=>{localStorage.setItem("lembrar",$("lembrar").checked?"1":"0");
   $("msg").textContent="A entrar…";
   const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
   if(error){$("msg").textContent="Não entrou: "+error.message;return;}
