@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanças Paulo">
+<meta name="theme-color" content="#0b3d91">
+<title>Finanças Paulo Savanas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#eaf2ff;color:#10233f}
+header{background:#0b3d91;color:#fff;padding:18px 16px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(11,61,145,.12)}
+label{display:block;font-size:13px;margin:10px 0 4px;color:#335}
+input,select{width:100%;padding:11px;border:1px solid #c7d7f2;border-radius:10px;font-size:16px}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#0b3d91;color:#fff;font-size:16px;margin-top:12px}
+button.sec{background:#dbe8ff;color:#0b3d91}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef3ff;font-size:15px}
+.row:last-child{border-bottom:0}.neg{color:#b3261e}.pos{color:#137333}.muted{color:#678;font-size:13px}
+.big{font-size:26px;font-weight:700}.hidden{display:none}#msg{font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>Finanças Paulo Savanas</h1><p>Caixa, gastos, dívidas e vencimentos</p></header>
+<main>
+<section id="login" class="card">
+<h2>Entrar</h2>
+<label>Email</label><input id="email" type="email" value="paulosavanasmkt@gmail.com" autocomplete="username">
+<label>Palavra-passe</label><input id="pass" type="password" autocomplete="current-password">
+<button id="btnLogin">Entrar</button>
+<div id="msg"></div>
+</section>
+<section id="app" class="hidden">
+<div class="card"><div class="muted">Saldo das contas registadas</div><div class="big" id="saldo">—</div><div id="contas"></div></div>
+<div class="card"><h3>Novo lançamento</h3>
+<label>Descrição</label><input id="desc" placeholder="Ex.: café padaria">
+<label>Valor (€)</label><input id="valor" type="number" step="0.01" inputmode="decimal" placeholder="0,95">
+<label>Tipo</label><select id="tipo"><option value="despesa">Despesa</option><option value="receita">Receita</option></select>
+<label>Conta</label><select id="conta"><option>Papel utilizável</option><option>Wise</option><option>Novo Banco</option><option>Reserva papel</option></select>
+<label>Categoria</label><input id="cat" placeholder="Ex.: alimentação">
+<button id="btnAdd">Registar</button><div id="msg2"></div></div>
+<div class="card"><h3>Lançamentos recentes</h3><div id="lista"></div></div>
+<div class="card"><h3>Dívidas</h3><div id="dividas"></div></div>
+<button class="sec" id="btnOut">Sair</button>
+</section>
+</main>
+<script>
+const sb = supabase.createClient("https://gooeuxlmfllfcjnaxrjl.supabase.co","sb_publishable_mCHod-3GkmyrycLqmmcxCw_k9dLhFxB");
+const $=id=>document.getElementById(id);
+const eur=(v,c="EUR")=>Number(v).toLocaleString("pt-PT",{style:"currency",currency:c||"EUR"});
+async function refresh(){
+  const {data:contas}=await sb.from("contas").select("*").order("nome");
+  const {data:lanc}=await sb.from("lancamentos").select("*").order("data",{ascending:false}).order("criado_em",{ascending:false}).limit(30);
+  const {data:divs}=await sb.from("dividas").select("*").order("credor");
+  let total=0; $("contas").innerHTML=(contas||[]).map(c=>{total+=Number(c.saldo);return `<div class="row"><span>${c.nome}</span><b class="${c.saldo<0?"neg":""}">${eur(c.saldo)}</b></div>`}).join("")||'<p class="muted">Sem contas registadas.</p>';
+  $("saldo").textContent=eur(total);
+  $("lista").innerHTML=(lanc||[]).map(l=>`<div class="row"><span>${l.data} · ${l.descricao}<br><span class="muted">${l.conta||""} ${l.categoria||""}</span></span><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b></div>`).join("")||'<p class="muted">Sem lançamentos.</p>';
+  $("dividas").innerHTML=(divs||[]).map(d=>`<div class="row"><span>${d.credor}<br><span class="muted">${d.estado||""}${d.parcela_mensal?" · "+eur(d.parcela_mensal,d.moeda)+"/mês":""}</span></span><b>${d.valor_total!=null?eur(d.valor_total,d.moeda):""}</b></div>`).join("")||'<p class="muted">Sem dívidas registadas.</p>';
+}
+async function show(user){
+  $("login").classList.toggle("hidden",!!user);
+  $("app").classList.toggle("hidden",!user);
+  if(user) await refresh();
+}
+$("btnLogin").onclick=async()=>{
+  $("msg").textContent="A entrar…";
+  const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
+  if(error){$("msg").textContent="Não entrou: "+error.message;return;}
+  $("msg").textContent=""; show(data.user);
+};
+$("btnOut").onclick=async()=>{await sb.auth.signOut();show(null);};
+$("btnAdd").onclick=async()=>{
+  const valor=parseFloat($("valor").value.replace(",","."));
+  if(!$("desc").value.trim()||!(valor>0)){$("msg2").textContent="Preenche descrição e valor.";return;}
+  const {error}=await sb.from("lancamentos").insert({data:new Date().toISOString().slice(0,10),descricao:$("desc").value.trim(),valor,tipo:$("tipo").value,conta:$("conta").value,categoria:$("cat").value.trim()||null});
+  if(error){$("msg2").textContent="Erro: "+error.message;return;}
+  $("desc").value="";$("valor").value="";$("cat").value="";$("msg2").textContent="Registado.";refresh();
+};
+sb.auth.getSession().then(({data})=>show(data.session?.user||null));
+</script>
+</body>
+</html>
