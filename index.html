@@ -37,6 +37,7 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <button class="tab" data-p="painel">Painel</button>
 <button class="tab sec" data-p="meses">Meses</button>
 <button class="tab sec" data-p="dividas">Dívidas</button>
+<button class="tab sec" data-p="invest">Investimentos</button>
 </nav>
 <div id="pg-painel">
 <div class="card"><div class="muted">Saldo das contas registadas</div><div class="big" id="saldo">—</div><div id="contas"></div></div>
@@ -49,7 +50,54 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <button id="btnAdd">Registar</button><div id="msg2"></div></div>
 <div class="card"><h3>Lançamentos recentes</h3><div id="lista"></div></div>
 </div><div id="pg-meses" class="hidden"><div class="card"><h3>Meses</h3><div id="meses"></div></div><div class="card" id="mesdetalhe"><h3>Estatística do mês</h3><div id="messtats" class="muted">Escolhe um mês acima.</div></div></div><div id="pg-dividas" class="hidden"><div class="card"><h3>Dívidas</h3><div id="dividas"></div></div></div>
-<button class="sec" id="btnOut">Sair</button>
+<button class="sec" id="btnOut"<div id="pg-invest" class="hidden">
+<div class="card"><h3>Investimentos</h3>
+<p class="muted">Aba educativa, em reais e regras do Brasil. Estimativas não são promessa de rentabilidade. Taxas de referência pesquisadas em 29/12/2026: Selic meta 13,75% ao ano e CDI 13,65% ao ano (Banco Central, dados de 28/12/2026). Confirma sempre a taxa na tela da corretora antes de aplicar.</p>
+<h4>Termos em linguagem simples</h4>
+<p><b>Selic</b>: taxa básica de juros do Brasil, definida pelo Banco Central. <b>CDI</b>: taxa dos empréstimos entre bancos, anda colada à Selic e serve de régua para CDB, LCI e LCA. <b>Liquidez</b>: facilidade de transformar em dinheiro; liquidez diária = resgate em dias úteis. <b>FGC</b>: Fundo Garantidor de Créditos, cobre até R$ 250 mil por CPF e instituição em produtos elegíveis como CDB, LCI e LCA, se o banco quebrar. <b>Renda fixa</b>: emprestas dinheiro a banco ou governo e recebes juros combinados. <b>IR regressivo</b>: imposto sobre o lucro, 22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% depois.</p></div>
+
+<div class="card"><h3>1. Quanto posso investir no mês</h3><div id="invConta" class="muted">A calcular…</div></div>
+
+<div class="card"><h3>2. Antes de investir</h3>
+<p>Regra simples: dívida com juros altos custa mais do que investimento rende. O acordo do Nubank tem multa de 2% e juros de 2,9% ao mês em atraso, muito acima de qualquer renda fixa. Pagar parcela em dia vem antes de investir. Dívidas contestadas (MEO, PAIR, Fitness UP) não se pagam sem decisão.</p>
+<label>Gastos mensais essenciais estimados (€)<input id="invGastos" type="number" step="0.01" placeholder="Ex.: 735"></label>
+<button id="invReservaBtn" class="sec">Calcular reserva de emergência</button>
+<div id="invReserva" class="muted" style="margin-top:8px"></div></div>
+
+<div class="card"><h3>3. Meu perfil</h3>
+<label>Objetivo<select id="perfilObj"><option>Reserva de emergência</option><option>Juntar para um projeto</option><option>Aposentadoria</option><option>Aprender investindo pouco</option></select></label>
+<label>Prazo<select id="perfilPrazo"><option>Até 1 ano</option><option>1 a 3 anos</option><option>Mais de 3 anos</option></select></label>
+<label>Se cair 10% num mês, tu…<select id="perfilRisco"><option>Quero sair logo</option><option>Aguardo recuperar</option><option>Aproveito para aportar mais</option></select></label>
+<button id="perfilBtn" class="sec">Guardar e ver perfil</button>
+<div id="perfilRes" class="muted" style="margin-top:8px"></div></div>
+
+<div class="card"><h3>4. Sobre a CM Capital</h3>
+<p>Corretora espanhola fundada em 1986, no Brasil desde 1998. Registro ativo na CVM, autorizada pelo Banco Central, membro da B3 e autorregulada pela ANBIMA (fontes: Rankia e documento oficial da CM Capital, pesquisados em 29/12/2026). Produtos: Tesouro Direto, CDB, LCI, LCA, LC, fundos, ações, FIIs, ETFs, BDRs, previdência e derivativos. Corretagem zero no mercado à vista e sem taxa de custódia segundo a Rankia; confirma a tabela vigente em cmcapital.com.br, menu Ajuda, Custos Operacionais. Valores mínimos variam por produto e não foram confirmados publicamente para cada um: vê na tela do produto. Reclamações: nota 9,1/10 no Reclame Aqui com 95,2% resolvidas (balanço até 30/09/2026, via Rankia); reclamações recentes concentram-se em corretagem de derivativos, mensalidade de plataformas e instabilidade para traders. Para renda fixa simples, o risco prático é menor, mas guarda comprovativos.</p></div>
+
+<div class="card"><h3>5. Opções para o valor que sobrar</h3>
+<p><b>Tesouro Selic</b>: emprestas ao governo federal. Mínimo baixo, cerca de R$ 30. Risco muito baixo, liquidez diária, rende perto da Selic, IR regressivo, sem FGC porque o devedor é o governo. Combina contigo para reserva e começo.</p>
+<p><b>CDB com liquidez diária</b>: emprestas a um banco. Procura 100% do CDI ou mais, mínimo baixo quando houver, FGC até R$ 250 mil, IR regressivo. Combina se a taxa for boa e o banco sólido.</p>
+<p><b>LCI/LCA</b>: letras de bancos para imobiliário/agro. Isentas de IR para pessoa física, FGC, mas costumam travar o dinheiro por meses e pedir mínimo maior. Só com sobra que não vais precisar.</p>
+<p><b>Fundos de renda fixa</b>: cesta gerida por terceiros, taxa de administração come parte do rendimento, sem FGC. Só se a taxa for baixa e entenderes o regulamento.</p>
+<p><b>Ações, FIIs e derivativos</b>: podem cair forte e derivativos podem perder mais do que puseste. Não combinam com o teu momento de iniciante e caixa apertada.</p>
+<p><b>Divisão sugerida quando sobrar</b>: 100% Tesouro Selic ou CDB liquidez diária até fechar a reserva; depois, 70% renda fixa líquida e 30% LCI/LCA ou Tesouro de prazo maior. Fora da CM Capital, CDB de banco digital a 110% do CDI com liquidez diária pode render mais; compara taxa, banco e FGC antes.</p></div>
+
+<div class="card"><h3>6. Acompanhamento</h3>
+<div id="invLista" class="muted"></div>
+<label>Data<input id="invData" type="date"></label>
+<label>Valor (R$)<input id="invValor" type="number" step="0.01"></label>
+<label>Tipo<input id="invTipo" placeholder="Ex.: Tesouro Selic, CDB"></label>
+<button id="invAdd" class="sec">Registar investimento</button>
+<canvas id="invGraf" width="320" height="140" style="width:100%;margin-top:12px"></canvas>
+<h4>Simulador de aportes mensais</h4>
+<label>Aporte mensal (R$)<input id="simAporte" type="number" step="0.01" value="100"></label>
+<label>Meses<input id="simMeses" type="number" value="12"></label>
+<label>Rentabilidade anual estimada (%)<input id="simTaxa" type="number" step="0.01" value="13.65"></label>
+<button id="simBtn" class="sec">Simular</button>
+<div id="simRes" class="muted" style="margin-top:8px"></div>
+<p class="muted">Simulação é estimativa com taxa constante, antes de imposto. Não é promessa.</p></div>
+</div>
+>Sair</button>
 </section>
 </main>
 <script>
@@ -60,7 +108,7 @@ const eur=(v,c="EUR")=>Number(v).toLocaleString("pt-PT",{style:"currency",curren
 let ALL=[];
 async function refresh(){
   const {data:contas}=await sb.from("contas").select("*").order("nome");
-  const {data:lanc}=await sb.from("lancamentos").select("*").order("data",{ascending:false}).order("criado_em",{ascending:false}).limit(1000); ALL=lanc||[]; renderMeses();
+  const {data:lanc}=await sb.from("lancamentos").select("*").order("data",{ascending:false}).order("criado_em",{ascending:false}).limit(1000); ALL=lanc||[]; renderMeses(); renderInvConta();
   const {data:divs}=await sb.from("dividas").select("*").order("credor");
   let total=0; $("contas").innerHTML=(contas||[]).map(c=>{total+=Number(c.saldo);return `<div class="row"><span>${c.nome}</span><b class="${c.saldo<0?"neg":""}">${eur(c.saldo)}</b></div>`}).join("")||'<p class="muted">Sem contas registadas.</p>';
   $("saldo").textContent=eur(total);
@@ -111,9 +159,36 @@ function verMes(m){
   ${doMes.map(l=>`<div class="row"><span>${l.data} · ${l.descricao}<br><span class="muted">${l.conta||""} ${l.categoria||""}</span></span><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b></div>`).join("")||'<p class="muted">Sem lançamentos neste mês.</p>'}`;
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  ["painel","meses","dividas"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
+  ["painel","meses","dividas","invest"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("sec",x!==b));
 });
+
+// Investimentos
+const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+let invs=JSON.parse(localStorage.getItem("investimentos")||"null");
+if(!invs){invs=[{data:"",valor:1097.48,tipo:"CM Capital (já investido, data por preencher)"}];localStorage.setItem("investimentos",JSON.stringify(invs));}
+function renderInv(){
+  const tot=invs.reduce((t,i)=>t+Number(i.valor),0);
+  $("invLista").innerHTML=`<div class="row"><span>Total investido registado</span><b>${brl(tot)}</b></div>`+invs.map(i=>`<div class="row"><span>${i.data||"sem data"} · ${i.tipo}</span><b>${brl(i.valor)}</b></div>`).join("");
+  const c=$("invGraf"),x=c.getContext("2d");x.clearRect(0,0,320,140);
+  let acc=0;const pts=invs.map(i=>acc+=Number(i.valor));const max=Math.max(...pts,1);
+  x.strokeStyle="#0b4ea2";x.lineWidth=3;x.beginPath();
+  pts.forEach((v,i)=>{const px=10+i*(300/Math.max(pts.length-1,1)),py=130-(v/max)*115;i?x.lineTo(px,py):x.moveTo(px,py)});
+  x.stroke();
+}
+$("invAdd").onclick=()=>{const v=parseFloat($("invValor").value);if(!v||!$("invTipo").value)return alert("Preenche valor e tipo.");invs.push({data:$("invData").value,valor:v,tipo:$("invTipo").value});localStorage.setItem("investimentos",JSON.stringify(invs));renderInv();};
+$("simBtn").onclick=()=>{const a=parseFloat($("simAporte").value)||0,m=parseInt($("simMeses").value)||0,t=Math.pow(1+(parseFloat($("simTaxa").value)||0)/100,1/12)-1;let saldo=invs.reduce((s,i)=>s+Number(i.valor),0);for(let i=0;i<m;i++)saldo=saldo*(1+t)+a;$("simRes").textContent=`Em ${m} meses, aportando ${brl(a)}/mês, estimativa: ${brl(saldo)} antes de imposto.`;};
+$("perfilBtn").onclick=()=>{const r=$("perfilRisco").value;$("perfilRes").textContent="Perfil guardado: objetivo "+$("perfilObj").value+", prazo "+$("perfilPrazo").value+". "+(r.startsWith("Quero")?"Perfil conservador: renda fixa com liquidez diária.":r.startsWith("Aguardo")?"Perfil moderado: renda fixa primeiro, prazos maiores depois da reserva.":"Perfil arrojado declarado, mas com caixa apertada a ordem continua: reserva e dívidas primeiro.");localStorage.setItem("perfil",JSON.stringify({o:$("perfilObj").value,p:$("perfilPrazo").value,r}));};
+$("invReservaBtn").onclick=()=>{const g=parseFloat($("invGastos").value);if(!g)return alert("Preenche os gastos mensais essenciais.");const reserva=400;$("invReserva").innerHTML=`Meta inicial 3 meses: <b>${eur(g*3)}</b>. Meta completa 6 meses: <b>${eur(g*6)}</b>. Reserva atual em papel: <b>${eur(reserva)}</b>. Faltam ${eur(Math.max(g*3-reserva,0))} para a meta inicial.`;};
+function renderInvConta(){
+  const hoje=new Date().toISOString().slice(0,7);
+  const doMes=ALL.filter(l=>l.data.startsWith(hoje));
+  const rec=doMes.filter(l=>l.tipo==="receita").reduce((t,l)=>t+Number(l.valor),0);
+  const des=doMes.filter(l=>l.tipo==="despesa").reduce((t,l)=>t+Number(l.valor),0);
+  $("invConta").innerHTML=`Mês atual (${hoje}): receitas registadas <b>${eur(rec)}</b> − despesas registadas <b>${eur(des)}</b> = <b>${eur(rec-des)}</b>.<br>`+(rec===0?"Falta registar as receitas do mês e as contas a pagar com vencimento. Sem esses dados, não sugiro valor para investir. Pergunta-me ou regista no Painel.":(rec-des<=0?"Não sobrou nada: este mês não investir. Prioridade é fechar o mês sem tocar na reserva.":"Sobra estimada antes das contas a pagar ainda não registadas. Confirma vencimentos antes de investir."));
+}
+renderInv();
+
 sb.auth.getSession().then(({data})=>show(data.session?.user||null));
 </script>
 </body>
