@@ -33,6 +33,12 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <div id="msg"></div>
 </section>
 <section id="app" class="hidden">
+<nav style="display:flex;gap:8px;margin-bottom:14px">
+<button class="tab" data-p="painel">Painel</button>
+<button class="tab sec" data-p="meses">Meses</button>
+<button class="tab sec" data-p="dividas">Dívidas</button>
+</nav>
+<div id="pg-painel">
 <div class="card"><div class="muted">Saldo das contas registadas</div><div class="big" id="saldo">—</div><div id="contas"></div></div>
 <div class="card"><h3>Novo lançamento</h3>
 <label>Descrição</label><input id="desc" placeholder="Ex.: café padaria">
@@ -42,7 +48,7 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <label>Categoria</label><input id="cat" placeholder="Ex.: alimentação">
 <button id="btnAdd">Registar</button><div id="msg2"></div></div>
 <div class="card"><h3>Lançamentos recentes</h3><div id="lista"></div></div>
-<div class="card"><h3>Dívidas</h3><div id="dividas"></div></div>
+</div><div id="pg-meses" class="hidden"><div class="card"><h3>Meses</h3><div id="meses"></div></div><div class="card" id="mesdetalhe"><h3>Estatística do mês</h3><div id="messtats" class="muted">Escolhe um mês acima.</div></div></div><div id="pg-dividas" class="hidden"><div class="card"><h3>Dívidas</h3><div id="dividas"></div></div></div>
 <button class="sec" id="btnOut">Sair</button>
 </section>
 </main>
@@ -50,9 +56,10 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 const sb = supabase.createClient("https://gooeuxlmfllfcjnaxrjl.supabase.co","sb_publishable_mCHod-3GkmyrycLqmmcxCw_k9dLhFxB");
 const $=id=>document.getElementById(id);
 const eur=(v,c="EUR")=>Number(v).toLocaleString("pt-PT",{style:"currency",currency:c||"EUR"});
+let ALL=[];
 async function refresh(){
   const {data:contas}=await sb.from("contas").select("*").order("nome");
-  const {data:lanc}=await sb.from("lancamentos").select("*").order("data",{ascending:false}).order("criado_em",{ascending:false}).limit(30);
+  const {data:lanc}=await sb.from("lancamentos").select("*").order("data",{ascending:false}).order("criado_em",{ascending:false}).limit(1000); ALL=lanc||[]; renderMeses();
   const {data:divs}=await sb.from("dividas").select("*").order("credor");
   let total=0; $("contas").innerHTML=(contas||[]).map(c=>{total+=Number(c.saldo);return `<div class="row"><span>${c.nome}</span><b class="${c.saldo<0?"neg":""}">${eur(c.saldo)}</b></div>`}).join("")||'<p class="muted">Sem contas registadas.</p>';
   $("saldo").textContent=eur(total);
@@ -78,6 +85,34 @@ $("btnAdd").onclick=async()=>{
   if(error){$("msg2").textContent="Erro: "+error.message;return;}
   $("desc").value="";$("valor").value="";$("cat").value="";$("msg2").textContent="Registado.";refresh();
 };
+const nomesMes=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function renderMeses(){
+  const meses=[...new Set(ALL.map(l=>l.data.slice(0,7)))];
+  const hoje=new Date().toISOString().slice(0,7);
+  if(!meses.includes(hoje)) meses.unshift(hoje);
+  meses.sort().reverse();
+  $("meses").innerHTML=meses.map(m=>{const[a,mm]=m.split("-");return `<div class="row"><button class="sec" style="margin:0" onclick="verMes('${m}')">${nomesMes[+mm-1]} de ${a}</button></div>`}).join("");
+  verMes(meses[0]);
+}
+function verMes(m){
+  const doMes=ALL.filter(l=>l.data.startsWith(m));
+  const rec=doMes.filter(l=>l.tipo==="receita").reduce((t,l)=>t+Number(l.valor),0);
+  const des=doMes.filter(l=>l.tipo==="despesa").reduce((t,l)=>t+Number(l.valor),0);
+  const cats={}; doMes.filter(l=>l.tipo==="despesa").forEach(l=>{const c=l.categoria||"sem categoria";cats[c]=(cats[c]||0)+Number(l.valor)});
+  const[a,mm]=m.split("-");
+  $("messtats").innerHTML=`<h4 style="margin:0 0 8px;color:#10233f">${nomesMes[+mm-1]} de ${a}</h4>
+  <div class="row"><span>Receitas</span><b class="pos">+${eur(rec)}</b></div>
+  <div class="row"><span>Despesas</span><b class="neg">−${eur(des)}</b></div>
+  <div class="row"><span>Saldo do mês</span><b>${eur(rec-des)}</b></div>
+  <div class="row"><span>Lançamentos</span><b>${doMes.length}</b></div>
+  ${Object.entries(cats).sort((x,y)=>y[1]-x[1]).map(([c,v])=>`<div class="row"><span>${c}</span><span>−${eur(v)}</span></div>`).join("")}
+  <h4 style="margin:14px 0 4px;color:#10233f">Lançamentos do mês</h4>
+  ${doMes.map(l=>`<div class="row"><span>${l.data} · ${l.descricao}<br><span class="muted">${l.conta||""} ${l.categoria||""}</span></span><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b></div>`).join("")||'<p class="muted">Sem lançamentos neste mês.</p>'}`;
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  ["painel","meses","dividas"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("sec",x!==b));
+});
 sb.auth.getSession().then(({data})=>show(data.session?.user||null));
 </script>
 </body>
