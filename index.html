@@ -9,17 +9,70 @@
 <title>Finanças Paulo Savanas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#eaf2ff;color:#10233f}
-header{background:#0b3d91;color:#fff;padding:18px 16px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
-main{max-width:560px;margin:0 auto;padding:16px}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(11,61,145,.12)}
-label{display:block;font-size:13px;margin:10px 0 4px;color:#335}
-input,select{width:100%;padding:11px;border:1px solid #c7d7f2;border-radius:10px;font-size:16px}
-button{width:100%;padding:12px;border:0;border-radius:10px;background:#0b3d91;color:#fff;font-size:16px;margin-top:12px}
-button.sec{background:#dbe8ff;color:#0b3d91}
-.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef3ff;font-size:15px}
-.row:last-child{border-bottom:0}.neg{color:#b3261e}.pos{color:#137333}.muted{color:#678;font-size:13px}
-.big{font-size:26px;font-weight:700}.hidden{display:none}#msg{font-size:14px;margin-top:10px}
+:root{
+  --azul:#0b3d91;--azul-2:#0b4ea2;--azul-claro:#dbe8ff;--fundo:#eaf2ff;
+  --texto:#10233f;--muted:#5b6f8c;--linha:#e3ecfb;--borda:#c7d7f2;
+  --vermelho:#b3261e;--verde:#137333;--raio:16px;
+  --sombra:0 2px 10px rgba(11,61,145,.10),0 1px 3px rgba(11,61,145,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--fundo);color:var(--texto);font-size:16px;line-height:1.5}
+header{background:linear-gradient(135deg,var(--azul),var(--azul-2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 18px}
+header h1{margin:0 auto;max-width:560px;font-size:21px;line-height:1.25;letter-spacing:-.01em}
+header p{margin:4px auto 0;max-width:560px;opacity:.88;font-size:13.5px}
+main{max-width:560px;margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+.card{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:18px 16px;margin-bottom:14px;box-shadow:var(--sombra)}
+.card>*:first-child{margin-top:0}
+.card>*:last-child{margin-bottom:0}
+h2{font-size:20px;margin:0 0 6px;line-height:1.3}
+h3{font-size:17px;margin:0 0 10px;line-height:1.35;color:var(--azul)}
+h4{font-size:15px;margin:18px 0 8px;line-height:1.4;color:var(--azul)}
+p{margin:0 0 12px}
+label{display:block;font-size:13.5px;font-weight:600;margin:14px 0 5px;color:#2c4468}
+label input,label select{margin-top:5px;font-weight:400}
+input,select{width:100%;min-height:47px;padding:11px 12px;border:1px solid var(--borda);border-radius:11px;font:inherit;font-size:16px;color:var(--texto);background:#fbfdff;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--azul) 50%),linear-gradient(135deg,var(--azul) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+input:focus,select:focus{outline:2px solid rgba(11,78,162,.35);outline-offset:1px;border-color:var(--azul-2);background:#fff}
+input::placeholder{color:#93a7c4}
+button{width:100%;min-height:48px;padding:12px 14px;border:0;border-radius:11px;background:var(--azul);color:#fff;font:inherit;font-size:16px;font-weight:600;margin-top:16px;cursor:pointer;transition:background .15s ease,transform .05s ease}
+button:active{transform:scale(.99)}
+button.sec{background:var(--azul-claro);color:var(--azul)}
+button.sec:active{background:#c9ddff}
+.check{display:flex;gap:9px;align-items:center;font-weight:400;margin-top:16px}
+.check input{width:20px;min-height:20px;height:20px;margin:0;padding:0;accent-color:var(--azul);appearance:auto;flex:0 0 auto}
+/* Menu de separadores: 3 em cima, 2 em baixo, sem apertar no telemóvel */
+nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+nav.tabs .tab{grid-column:span 2;width:auto;min-height:46px;margin:0;padding:10px 4px;font-size:14px;line-height:1.2;border-radius:12px;box-shadow:var(--sombra)}
+nav.tabs .tab:nth-child(4),nav.tabs .tab:nth-child(5){grid-column:span 3}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:15px}
+.row:last-child{border-bottom:0;padding-bottom:2px}
+.row>span:first-child{min-width:0;overflow-wrap:break-word}
+.row b,.row>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.row button{margin:0}
+.neg{color:var(--vermelho)}.pos{color:var(--verde)}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.55}
+.big{font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1.2;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+#msg,#msg2{font-size:14px;margin-top:10px;color:var(--muted)}
+#msg:empty,#msg2:empty{margin-top:0}
+#vencTotal{margin:12px 0}
+#vencAlertas p.neg{background:#fdecea;border:1px solid #f5c6c2;border-radius:11px;padding:11px 12px;margin:12px 0}
+#caixasLista{margin-top:6px}
+#caixasLista>div{border-top:1px solid var(--linha)!important;padding:16px 0!important}
+#caixasLista>div:first-child{border-top:0!important;padding-top:8px!important}
+#caixasLista>div:last-child{padding-bottom:2px!important}
+#caixasLista .row{padding:0}
+#caixasLista label{margin-top:10px}
+canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid var(--linha);border-radius:11px}
+#btnOut{margin-top:2px}
+@media (max-width:380px){
+  main{padding-left:10px;padding-right:10px}
+  .card{padding:16px 13px}
+  nav.tabs .tab{font-size:13px;padding-left:2px;padding-right:2px}
+  .row{font-size:14.5px;gap:10px}
+  .big{font-size:27px}
+}
 </style>
 </head>
 <body>
@@ -29,11 +82,11 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <h2>Entrar</h2>
 <label>Email</label><input id="email" type="email" value="paulosavanasmkt@gmail.com" autocomplete="username">
 <label>Palavra-passe</label><input id="pass" type="password" autocomplete="current-password">
-<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar de mim neste telemóvel</label><button id="btnLogin">Entrar</button>
+<label class="check"><input type="checkbox" id="lembrar" checked> Lembrar de mim neste telemóvel</label><button id="btnLogin">Entrar</button>
 <div id="msg"></div>
 </section>
 <section id="app" class="hidden">
-<nav style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+<nav class="tabs">
 <button class="tab" data-p="painel">Painel</button>
 <button class="tab sec" data-p="meses">Meses</button>
 <button class="tab sec" data-p="dividas">Dívidas</button>
@@ -54,14 +107,14 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <div id="pg-venc" class="hidden">
 <div class="card"><h3>Vencimentos</h3>
 <p class="muted">Pagamentos conhecidos. Marca pago quando sair o dinheiro; o estado fica guardado neste telemóvel. Alerta aparece 1 a 2 dias antes do vencimento e enquanto estiver vencido por pagar.</p>
-<div id="vencAlertas"></div><div id="vencTotal" style="margin:10px 0"></div><div id="vencLista"></div></div>
+<div id="vencAlertas"></div><div id="vencTotal"></div><div id="vencLista"></div></div>
 <div class="card"><h3>Contestadas, sem alerta de pagamento</h3>
 <p class="muted">Não pagar sem decisão e resposta escrita. Ficam aqui só para não se perderem de vista.</p>
 <div class="row"><span>MEO via Intrum<br><span class="muted">contestada, reforço enviado 29/12/2026</span></span><b>€676,73</b></div>
 <div class="row"><span>PAIR Finance / Klarna<br><span class="muted">proposta de €153,26 com anulação de €11,88</span></span><b>€165,14</b></div>
 <div class="row"><span>Fitness UP<br><span class="muted">cancelamento confirmado, €75 contestados</span></span><b>€75,00</b></div>
 </div></div>
-<button class="sec" id="btnOut"<div id="pg-invest" class="hidden">
+<div id="pg-invest" class="hidden">
 <div class="card"><h3>Investimentos</h3>
 <p class="muted">Aba educativa, em reais e regras do Brasil. Estimativas não são promessa de rentabilidade. Taxas de referência pesquisadas em 29/12/2026: Selic meta 13,75% ao ano e CDI 13,65% ao ano (Banco Central, dados de 28/12/2026). Confirma sempre a taxa na tela da corretora antes de aplicar.</p>
 <h4>Termos em linguagem simples</h4>
@@ -101,7 +154,7 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <p class="muted">Divisão base de €100 por mês, ajustável em cada caixa. Se a sobra do mês for menor que a divisão, cada caixa reduz na mesma proporção. Alvos e prazos são estimativas combinadas em 29/12/2026, sem promessa de rendimento. Guardado e mensal ficam guardados neste telemóvel.</p>
 <div id="caixasSobra" class="muted">A calcular a sobra do mês…</div>
 <label>Câmbio estimado (R$ por €1, só para comparar caixas em reais)<input id="caixasCambio" type="number" step="0.01" min="0.01"></label>
-<div id="caixasLista" style="margin-top:10px"></div>
+<div id="caixasLista"></div>
 <h4>Registo atual (prints de 29/12/2026)</h4>
 <div class="row"><span>CM Capital · CMIG4, 81 ações</span><b>R$ 881,28</b></div>
 <div class="row"><span>CM Capital · BBAS3, 20 ações</span><b>R$ 295,80</b></div>
@@ -113,7 +166,7 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <label>Valor (R$)<input id="invValor" type="number" step="0.01"></label>
 <label>Tipo<input id="invTipo" placeholder="Ex.: Tesouro Selic, CDB"></label>
 <button id="invAdd" class="sec">Registar investimento</button>
-<canvas id="invGraf" width="320" height="140" style="width:100%;margin-top:12px"></canvas>
+<canvas id="invGraf" width="320" height="140"></canvas>
 <h4>Simulador de aportes mensais</h4>
 <label>Aporte mensal (R$)<input id="simAporte" type="number" step="0.01" value="100"></label>
 <label>Meses<input id="simMeses" type="number" value="12"></label>
@@ -122,7 +175,7 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <div id="simRes" class="muted" style="margin-top:8px"></div>
 <p class="muted">Simulação é estimativa com taxa constante, antes de imposto. Não é promessa.</p></div>
 </div>
->Sair</button>
+<button class="sec" id="btnOut">Sair</button>
 </section>
 </main>
 <script>
