@@ -124,6 +124,54 @@ canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid va
   .cal-dia{min-height:52px;font-size:12px}
   .cal-dia .cal-num{font-size:15px}
 }
+
+/* ===== v19: referência visual (cartões grandes, gradiente suave, azul principal) ===== */
+body{background:linear-gradient(180deg,#dbe8ff 0%,#eef4ff 32%,#f7faff 100%);min-height:100vh}
+header{background:transparent;color:var(--texto);padding-bottom:4px}
+header h1{font-size:26px;letter-spacing:-.02em}
+header p{color:var(--muted);opacity:1}
+.card{border-radius:24px;border-color:rgba(199,215,242,.7);padding:20px 18px;box-shadow:0 10px 28px rgba(11,61,145,.10),0 2px 6px rgba(11,61,145,.06)}
+nav.tabs{background:rgba(255,255,255,.85);border:1px solid var(--linha);border-radius:26px;padding:8px;box-shadow:var(--sombra)}
+nav.tabs .tab{border-radius:999px;box-shadow:none;background:transparent;color:var(--azul)}
+nav.tabs .tab:not(.sec){background:#10233f;color:#fff}
+button{border-radius:999px}
+input,select,.tarefa-mais textarea{border-radius:16px;background:#fff}
+.cal-dia{border-radius:16px;min-height:62px}
+.cal-semana-pills{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 4px}
+.cal-pill{width:auto;margin:0;padding:8px 2px 7px;border-radius:999px;background:#fff;border:1px solid var(--linha);color:var(--texto);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:650}
+.cal-pill b{width:30px;height:30px;border-radius:50%;background:#eef4ff;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums}
+.cal-pill.sel b{background:#10233f;color:#fff}
+.cal-pill.sel{border-color:#10233f}
+.progresso-escuro{background:linear-gradient(145deg,#0a1f3d,#10233f 55%,#0b3d91);color:#fff;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 12px 28px rgba(10,31,61,.28)}
+.progresso-escuro h4{color:#fff;margin:0 0 12px;font-size:16px}
+.progresso-flex{display:flex;align-items:center;gap:18px}
+.progresso-anel{flex:0 0 auto;width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.progresso-anel>span{width:82px;height:82px;border-radius:50%;background:#0d2447;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.progresso-nums{flex:1;min-width:0;display:grid;gap:9px;font-size:13px;color:#c9ddff}
+.progresso-nums b{color:#fff;font-size:17px;margin-right:6px;font-variant-numeric:tabular-nums}
+.tarefa{border-radius:20px;padding:15px 14px;background:#fff;box-shadow:0 6px 18px rgba(11,61,145,.07);border-color:rgba(199,215,242,.75)}
+.tarefa-ok{background:#e9f7ee}
+.tarefa-check{border-radius:50%;width:32px;height:32px;min-height:32px}
+.prio{display:inline-block;margin:6px 6px 0 0;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:750;border:1px solid}
+.prio-alta{background:#fdecea;color:#b3261e;border-color:#f2b8b3}
+.prio-media{background:#fff3df;color:#9a5b00;border-color:#f0cf9a}
+.prio-baixa{background:#e2f2e4;color:#137333;border-color:#a9d8b4}
+.btn-mais{width:52px;height:52px;min-height:52px;margin:0;padding:0;border-radius:50%;background:#10233f;color:#fff;font-size:28px;line-height:1;box-shadow:0 10px 22px rgba(10,31,61,.30);flex:0 0 auto}
+.cabecalho-mais{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.cabecalho-mais h3{margin:0}
+.nova-tarefa{border-radius:24px}
+.nova-tarefa textarea{width:100%;padding:12px;border:1px solid var(--borda);border-radius:16px;font:inherit;font-size:16px;background:#fff;resize:vertical}
+.prio-opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.prio-opcoes label{margin:0}
+.prio-opcoes input{position:absolute;opacity:0;pointer-events:none}
+.prio-opcoes span{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;border:1px solid;font-weight:700;font-size:14px;cursor:pointer}
+.prio-opcoes input:checked+span{outline:3px solid rgba(11,78,162,.35);outline-offset:1px}
+.prio-opcoes .op-baixa{background:#e2f2e4;color:#137333;border-color:#7fc48d}
+.prio-opcoes .op-media{background:#fff3df;color:#9a5b00;border-color:#e8b96a}
+.prio-opcoes .op-alta{background:#fdecea;color:#b3261e;border-color:#e89a94}
+.data-hora{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#btnCriarTarefa{background:#10233f;min-height:54px}
+@media(max-width:380px){.progresso-anel{width:88px;height:88px}.progresso-anel>span{width:68px;height:68px;font-size:18px}.cal-pill b{width:26px;height:26px}}
 </style>
 </head>
 <body>
@@ -146,6 +194,7 @@ canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid va
 <button class="tab sec" data-p="invest">Investimentos</button>
 </nav>
 <div id="pg-painel">
+<div class="progresso-escuro"><div class="cabecalho-mais"><h4 id="painelProgTitulo">Progresso do dia</h4><button type="button" class="btn-mais" data-nova-tarefa aria-label="Nova tarefa">+</button></div><div id="painelProgresso"></div></div>
 <div class="card"><div class="muted">Saldo das contas registadas</div><div class="big" id="saldo">—</div><div id="contas"></div></div>
 <div class="card"><h3>Novo lançamento</h3>
 <label>Descrição</label><input id="desc" placeholder="Ex.: café padaria">
@@ -228,7 +277,8 @@ canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid va
 <p class="muted">Simulação é estimativa com taxa constante, antes de imposto. Não é promessa.</p></div>
 </div>
 <div id="pg-cal" class="hidden">
-<div class="card"><h3>Calendário · janeiro de 2027</h3>
+<div class="card"><div class="cabecalho-mais"><h3>Calendário · janeiro de 2027</h3><button type="button" class="btn-mais" data-nova-tarefa aria-label="Nova tarefa">+</button></div>
+<div class="cal-semana-pills" id="calSemanaPills"></div>
 <p class="muted">Escala da Pregaria, centro espírita, treino, leitura, Duolingo e vencimentos do mês. Toca num dia para ver o detalhe e marcar as tarefas concluídas.</p>
 <div class="cal-semana"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
 <div class="cal-grelha" id="calGrelha"></div>
@@ -252,6 +302,19 @@ canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid va
 <div class="row"><span>Danilo<br><span class="muted">janeiro, dia por fechar</span></span><b>€55,00</b></div>
 </div>
 </div>
+
+<div class="card nova-tarefa hidden" id="novaTarefaCard"><div class="cabecalho-mais"><h3>Nova tarefa</h3><button type="button" class="btn-mais" id="btnFecharNova" aria-label="Fechar nova tarefa" style="background:#fff;color:#10233f;border:1px solid var(--linha);box-shadow:none;font-size:22px">×</button></div>
+<label>Título da tarefa</label><input id="ntTitulo" placeholder="Ex.: comprar presente do amigo secreto">
+<label>Descrição</label><textarea id="ntDescricao" rows="3" placeholder="Detalhes da tarefa"></textarea>
+<div class="data-hora"><div><label>Data</label><input id="ntData" type="date"></div><div><label>Hora</label><input id="ntHora" type="time"></div></div>
+<label>Prioridade</label>
+<div class="prio-opcoes">
+<label><input type="radio" name="ntPrio" value="baixa"><span class="op-baixa">Baixa</span></label>
+<label><input type="radio" name="ntPrio" value="media" checked><span class="op-media">Média</span></label>
+<label><input type="radio" name="ntPrio" value="alta"><span class="op-alta">Alta</span></label>
+</div>
+<button type="button" id="btnCriarTarefa">Criar tarefa</button>
+<div id="ntMsg"></div></div>
 <button class="sec" id="btnOut">Sair</button>
 </section>
 </main>
@@ -461,6 +524,11 @@ function calTipo(dia){
  return{cod:"A",classe:"cal-a",turno:"A · 13:00–15:00, 15:30–19:30 e 20:00–22:00"};
 }
 // Atividades do dia com horário. Turno é informativo, não marcável.
+function calPrioridade(id){
+ if(["centro","ginasio","corrida"].includes(id))return"alta";
+ if(id==="oracao")return"media";
+ return"baixa";
+}
 function calAtividades(dia){
  const a=[{id:"oracao",hora:"09:00",titulo:"Oração da manhã",marcavel:true}];
  if(CAL_FOLGA.includes(dia)){
@@ -507,10 +575,15 @@ const calDataISO=dia=>"2027-01-"+String(dia).padStart(2,"0");
 const calEsc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function calDataCurta(iso){const p=String(iso||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso;}
 // Lista de tarefas marcáveis de um dia: atividades + remarcadas que caem nesse dia.
+let calManuais;
+try{calManuais=JSON.parse(localStorage.getItem("calManuaisV19")||"[]");}catch(e){calManuais=[];}
+if(!Array.isArray(calManuais))calManuais=[];
+function calManuaisGuardar(){localStorage.setItem("calManuaisV19",JSON.stringify(calManuais));}
 function calTarefasDoDia(dia){
  const iso=calDataISO(dia);
  const base=calAtividades(dia).filter(a=>a.marcavel).map(a=>({
   chave:iso+"|"+a.id,hora:a.hora,titulo:a.titulo,detalhe:a.detalhe||"",
+  prioridade:calPrioridade(a.id),descricao:"",
   estado:(calEstado.tarefas[iso+"|"+a.id]||{}).estado||"pendente",
   motivo:(calEstado.tarefas[iso+"|"+a.id]||{}).motivo||"",
   paraData:(calEstado.tarefas[iso+"|"+a.id]||{}).paraData||"",
@@ -519,9 +592,15 @@ function calTarefasDoDia(dia){
  const extras=calEstado.remarcadas.filter(r=>r.data===iso).map(r=>({
   chave:"remarcada|"+r.id,hora:r.hora||"",titulo:r.titulo,
   detalhe:"remarcada de "+calDataCurta(r.origemData),
+  prioridade:r.prioridade||"media",descricao:r.descricao||"",
   estado:r.estado||"pendente",motivo:r.motivo||"",paraData:"",paraHora:"",remarcadaId:r.id
  }));
- return base.concat(extras);
+ const manuais=calManuais.filter(m=>m.data===iso).map(m=>({
+  chave:"manual|"+m.id,hora:m.hora||"",titulo:m.titulo,detalhe:"tarefa criada por ti",
+  prioridade:m.prioridade||"media",descricao:m.descricao||"",
+  estado:m.estado||"pendente",motivo:m.motivo||"",paraData:"",paraHora:"",remarcadaId:null,manualId:m.id
+ }));
+ return base.concat(extras,manuais);
 }
 function calProgresso(dia){
  const tarefas=calTarefasDoDia(dia).filter(t=>t.estado!=="remarcada");
@@ -546,13 +625,18 @@ function calTarefaHTML(t){
   <button type="button" class="tarefa-check" data-acao="concluir" data-chave="${calEsc(t.chave)}" ${remarcada?"disabled":""} aria-label="${feita?"Desmarcar":"Concluir"}: ${calEsc(t.titulo)}">${feita?"✓":""}</button>
   <div class="tarefa-corpo">
    <div class="tarefa-titulo"><b>${calEsc(t.hora)}</b> · ${calEsc(t.titulo)}${t.detalhe?` <span class="muted">(${calEsc(t.detalhe)})</span>`:""}</div>
-   ${selo}
+   <span class="prio prio-${calEsc(t.prioridade||"media")}">${t.prioridade==="alta"?"Alta prioridade":t.prioridade==="baixa"?"Baixa prioridade":"Prioridade média"}</span>${selo}
+   ${t.descricao?`<div class="muted" style="margin-top:5px">${calEsc(t.descricao)}</div>`:""}
    ${t.estado==="nao"&&t.motivo?`<div class="muted">Motivo: ${calEsc(t.motivo)}</div>`:""}
    ${controlos}
   </div></div>`;
 }
 function calAplicarEstado(chave,fn){
- if(chave.startsWith("remarcada|")){
+ if(chave.startsWith("manual|")){
+  const m=calManuais.find(x=>String(x.id)===chave.split("|")[1]);
+  if(m)fn(m);
+  calManuaisGuardar();
+ }else if(chave.startsWith("remarcada|")){
   const r=calEstado.remarcadas.find(x=>String(x.id)===chave.split("|")[1]);
   if(r)fn(r);
  }else{
@@ -560,6 +644,38 @@ function calAplicarEstado(chave,fn){
   fn(calEstado.tarefas[chave]);
  }
  calGuardar();renderCalendario();
+}
+function calProgressoHTML(prog,titulo){
+ const pct=prog.total?Math.round(prog.feitas/prog.total*100):0;
+ return `<div class="progresso-escuro"><h4>${titulo}</h4><div class="progresso-flex">
+  <div class="progresso-anel" style="background:conic-gradient(#7fc48d ${pct*3.6}deg,rgba(255,255,255,.22) 0deg)"><span>${pct}%</span></div>
+  <div class="progresso-nums">
+   <div><b>${prog.total}</b> tarefas no total</div>
+   <div><b>${prog.feitas}</b> concluídas</div>
+   <div><b>${prog.total-prog.feitas}</b> pendentes</div>
+  </div></div></div>`;
+}
+function calRenderSemanaPills(){
+ const el=$("calSemanaPills");if(!el)return;
+ const nomes=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+ const data=new Date(2027,0,calSelecionado);
+ const offset=(data.getDay()+6)%7; // segunda = 0
+ const segunda=new Date(2027,0,calSelecionado-offset);
+ let html="";
+ for(let i=0;i<7;i++){
+  const d=new Date(segunda.getFullYear(),segunda.getMonth(),segunda.getDate()+i);
+  const emJaneiro=d.getFullYear()===2027&&d.getMonth()===0;
+  html+=`<button type="button" class="cal-pill${emJaneiro&&d.getDate()===calSelecionado?" sel":""}" ${emJaneiro?`data-pill-dia="${d.getDate()}"`:"disabled style=\"opacity:.4\""} aria-label="${nomes[i]} ${d.getDate()}"><span>${nomes[i]}</span><b>${d.getDate()}</b></button>`;
+ }
+ el.innerHTML=html;
+ el.querySelectorAll("[data-pill-dia]").forEach(b=>b.onclick=()=>{calDetalhe(Number(b.dataset.pillDia));renderCalendario();});
+}
+function calRenderPainelProgresso(){
+ const el=$("painelProgresso");if(!el)return;
+ const hoje=new Date();
+ const dia=hoje.getFullYear()===2027&&hoje.getMonth()===0?hoje.getDate():calSelecionado;
+ $("painelProgTitulo").textContent="Progresso do dia · "+dia+" de janeiro";
+ el.innerHTML=calProgressoHTML(calProgresso(dia),"Tarefas").replace('<h4>Tarefas</h4>','');
 }
 let calSelecionado=(()=>{const h=new Date();return h.getFullYear()===2027&&h.getMonth()===0?h.getDate():1;})();
 function calDetalhe(dia){
@@ -579,20 +695,21 @@ function calDetalhe(dia){
   if(!a.marcavel)return `<div class="tarefa tarefa-turno"><span class="tarefa-turno-icone" aria-hidden="true">•</span><div class="tarefa-corpo"><div class="tarefa-titulo"><b>${calEsc(a.hora)}</b> · ${calEsc(a.titulo)} <span class="muted">(turno, informativo)</span></div></div></div>`;
   return calTarefaHTML(porChave[iso+"|"+a.id]);
  }).join("");
- const extras=tarefas.filter(t=>t.remarcadaId!==null);
- const foraDeJaneiro=calEstado.remarcadas.filter(r=>!(r.data||"").startsWith("2027-01-")&&r.estado!=="concluida");
+ const extras=tarefas.filter(t=>t.remarcadaId!==null||t.manualId!=null);
+ const foraDeJaneiro=calEstado.remarcadas.filter(r=>!(r.data||"").startsWith("2027-01-")&&r.estado!=="concluida")
+  .concat(calManuais.filter(m=>!(m.data||"").startsWith("2027-01-")&&m.estado!=="concluida").map(m=>({data:m.data,hora:m.hora,titulo:m.titulo,origemData:m.data})));
  $("calDiaDetalhe").innerHTML=
   `<h4 style="margin:0 0 8px;color:#10233f">${dia} de janeiro de 2027 · ${diaSemana}</h4>
    <p><span class="cal-selo${tipo.cod==="Folga"?" cal-selo-folga":""}">${tipo.turno}</span>${CAL_CENTRO.includes(dia)?' <span class="cal-selo cal-selo-centro">🕊 centro espírita 19h–22h</span>':""}</p>
-   <div class="tarefa-progresso"><b>Tarefas do dia: ${prog.feitas}/${prog.total} concluídas</b>
-    <div class="tarefa-barra"><div style="width:${pct}%"></div></div></div>
+   ${calProgressoHTML(prog,"Progresso do dia")}
    ${centro?`<p>${centro}</p>`:""}
    ${eventos.length?`<h4>Compromissos e vencimentos</h4><ul class="cal-lista">${eventos.map(e=>`<li>${e.marca} ${e.texto}</li>`).join("")}</ul>`:""}
    <h4>Atividades e tarefas</h4>
    <p class="muted">Toca no quadrado para concluir, fica verde com ✓. Se não der, abre «Não concluí / remarcar», escreve o motivo ou escolhe outro dia e hora.</p>
    ${linhaDia}
-   ${extras.length?`<h4>Remarcadas para este dia</h4>${extras.map(calTarefaHTML).join("")}`:""}
+   ${extras.length?`<h4>Remarcadas e criadas para este dia</h4>${extras.map(calTarefaHTML).join("")}`:""}
    ${foraDeJaneiro.length?`<h4>Remarcadas para fora de janeiro</h4><ul class="cal-lista">${foraDeJaneiro.map(r=>`<li>${calDataCurta(r.data)}${r.hora?" às "+calEsc(r.hora):""} · ${calEsc(r.titulo)} <span class="muted">(de ${calDataCurta(r.origemData)})</span></li>`).join("")}</ul>`:""}`;
+ calRenderSemanaPills();calRenderPainelProgresso();
  document.querySelectorAll("#calDiaDetalhe [data-acao]").forEach(b=>b.onclick=()=>{
   const chave=b.dataset.chave;
   if(b.dataset.acao==="concluir"){
@@ -609,7 +726,9 @@ function calDetalhe(dia){
    if(!novaData){alert("Escolhe o dia para onde remarcar.");return;}
    const campoMotivo=document.querySelector(`#calDiaDetalhe [data-motivo="${CSS.escape(chave)}"]`);
    const motivo=campoMotivo?campoMotivo.value.trim():"";
-   if(chave.startsWith("remarcada|")){
+   if(chave.startsWith("manual|")){
+    calAplicarEstado(chave,e=>{e.data=novaData;if(novaHora)e.hora=novaHora;e.estado="pendente";if(motivo)e.motivo=motivo;});
+   }else if(chave.startsWith("remarcada|")){
     // Remarcar outra vez: muda a data/hora da própria tarefa remarcada.
     calAplicarEstado(chave,e=>{e.data=novaData;if(novaHora)e.hora=novaHora;e.estado="pendente";if(motivo)e.motivo=motivo;});
    }else{
@@ -637,6 +756,23 @@ function renderCalendario(){
  document.querySelectorAll(".cal-dia[data-dia]").forEach(b=>b.onclick=()=>calDetalhe(Number(b.dataset.dia)));
  calDetalhe(calSelecionado);
 }
+document.querySelectorAll("[data-nova-tarefa]").forEach(b=>b.onclick=()=>{
+ $("novaTarefaCard").classList.remove("hidden");
+ if(!$("ntData").value)$("ntData").value=calDataISO(calSelecionado);
+ $("novaTarefaCard").scrollIntoView({behavior:"smooth",block:"start"});
+ $("ntTitulo").focus();
+});
+$("btnFecharNova").onclick=()=>$("novaTarefaCard").classList.add("hidden");
+$("btnCriarTarefa").onclick=()=>{
+ const titulo=$("ntTitulo").value.trim(),data=$("ntData").value,hora=$("ntHora").value;
+ if(!titulo||!data){$("ntMsg").textContent="Preenche título e data.";return;}
+ const prio=document.querySelector('input[name="ntPrio"]:checked');
+ calManuais.push({id:Date.now(),titulo,descricao:$("ntDescricao").value.trim(),data,hora,prioridade:prio?prio.value:"media",estado:"pendente",motivo:""});
+ calManuaisGuardar();
+ $("ntTitulo").value="";$("ntDescricao").value="";$("ntHora").value="";$("ntMsg").textContent="Tarefa criada ✓";
+ if(data.startsWith("2027-01-"))calSelecionado=Number(data.slice(8,10));
+ renderCalendario();
+};
 renderCalendario();
 
 renderVenc();
