@@ -41,10 +41,59 @@ button.sec{background:var(--azul-claro);color:var(--azul)}
 button.sec:active{background:#c9ddff}
 .check{display:flex;gap:9px;align-items:center;font-weight:400;margin-top:16px}
 .check input{width:20px;min-height:20px;height:20px;margin:0;padding:0;accent-color:var(--azul);appearance:auto;flex:0 0 auto}
-/* Menu de separadores: 3 em cima, 2 em baixo, sem apertar no telemóvel */
+/* Menu de separadores: 3 em cima, 3 em baixo, sem apertar no telemóvel */
 nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
 nav.tabs .tab{grid-column:span 2;width:auto;min-height:46px;margin:0;padding:10px 4px;font-size:14px;line-height:1.2;border-radius:12px;box-shadow:var(--sombra)}
-nav.tabs .tab:nth-child(4),nav.tabs .tab:nth-child(5){grid-column:span 3}
+/* Calendário (v17) */
+.cal-semana,.cal-grelha{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-semana{margin:12px 0 6px;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+.cal-dia{width:auto;min-height:58px;margin:0;padding:6px 2px;border:1px solid var(--linha);border-radius:11px;background:#fbfdff;color:var(--texto);font-size:13px;font-weight:600;line-height:1.25;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px}
+.cal-dia .cal-num{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+.cal-dia .cal-cod{font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.cal-dia .cal-marcas{font-size:11px;line-height:1;min-height:12px}
+.cal-dia.cal-folga{background:#e2f2e4;border-color:#bfe3c6;color:#14532d}
+.cal-dia.cal-rp1{background:#dbe8ff;border-color:#b9d0f7;color:var(--azul)}
+.cal-dia.cal-rep{background:#fdebd7;border-color:#f3d3ae;color:#7a4a12}
+.cal-dia.cal-a{background:#ece5fb;border-color:#d5c8f5;color:#4b2e83}
+.cal-dia.cal-vazio{background:transparent;border-color:transparent;box-shadow:none;pointer-events:none}
+.cal-dia.cal-hoje{outline:3px solid var(--azul);outline-offset:1px}
+.cal-dia.cal-sel{box-shadow:inset 0 0 0 2px var(--azul),var(--sombra)}
+.cal-legenda{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px;color:var(--muted)}
+.cal-legenda span{display:inline-flex;align-items:center;gap:6px}
+.cal-amostra{width:14px;height:14px;border-radius:4px;border:1px solid var(--borda);display:inline-block}
+.cal-lista{margin:0;padding-left:20px}
+.cal-lista li{margin:6px 0}
+.cal-selo{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--azul-claro);color:var(--azul)}
+.cal-selo.cal-selo-folga{background:#e2f2e4;color:#14532d}
+.cal-selo.cal-selo-centro{background:#fff3cd;color:#7a5b00}
+
+/* Tarefas do dia (v18) */
+.tarefa{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--linha);border-radius:12px;padding:11px 12px;margin:8px 0;background:#fbfdff}
+.tarefa-ok{background:#e2f2e4;border-color:#9fd3ab}
+.tarefa-ok .tarefa-titulo{color:#14532d}
+.tarefa-remarcada{opacity:.75;background:#f4f6fb}
+.tarefa-turno{background:#f4f7fd;color:var(--muted)}
+.tarefa-check{flex:0 0 auto;width:30px;height:30px;min-height:30px;margin:1px 0 0;padding:0;border:2px solid var(--borda);border-radius:9px;background:#fff;color:#fff;font-size:18px;font-weight:800;line-height:1;box-shadow:none}
+.tarefa-ok .tarefa-check{background:var(--verde);border-color:var(--verde)}
+.tarefa-check:disabled{opacity:.45}
+.tarefa-turno-icone{flex:0 0 auto;width:30px;text-align:center;font-size:20px;line-height:30px;color:var(--muted)}
+.tarefa-corpo{flex:1;min-width:0}
+.tarefa-titulo{font-size:15px;line-height:1.4;overflow-wrap:break-word}
+.tarefa-selo{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700}
+.tarefa-selo-ok{background:#cdeeda;color:#14532d}
+.tarefa-selo-nao{background:#fdecea;color:var(--vermelho)}
+.tarefa-selo-rem{background:#ece5fb;color:#4b2e83}
+.tarefa-mais{margin-top:8px}
+.tarefa-mais summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--azul);padding:6px 0}
+.tarefa-mais label{margin-top:8px}
+.tarefa-mais textarea{width:100%;padding:10px 12px;border:1px solid var(--borda);border-radius:11px;font:inherit;font-size:16px;color:var(--texto);background:#fff;resize:vertical}
+.tarefa-mais textarea:focus{outline:2px solid rgba(11,78,162,.35);outline-offset:1px;border-color:var(--azul-2)}
+.tarefa-btn{width:auto;min-height:42px;margin-top:8px;padding:9px 14px;font-size:14.5px}
+.tarefa-remarcar{display:flex;gap:8px;margin-top:5px}
+.tarefa-remarcar input{flex:1;min-width:0}
+.tarefa-progresso{margin:10px 0 12px;font-size:15px}
+.tarefa-barra{background:var(--azul-claro);border-radius:8px;height:10px;margin-top:7px;overflow:hidden}
+.tarefa-barra>div{background:var(--verde);height:10px;transition:width .2s ease}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:15px}
 .row:last-child{border-bottom:0;padding-bottom:2px}
 .row>span:first-child{min-width:0;overflow-wrap:break-word}
@@ -72,11 +121,13 @@ canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid va
   nav.tabs .tab{font-size:13px;padding-left:2px;padding-right:2px}
   .row{font-size:14.5px;gap:10px}
   .big{font-size:27px}
+  .cal-dia{min-height:52px;font-size:12px}
+  .cal-dia .cal-num{font-size:15px}
 }
 </style>
 </head>
 <body>
-<header><h1>Finanças Paulo Savanas</h1><p>Caixa, gastos, dívidas e vencimentos</p></header>
+<header><h1>Finanças Paulo Savanas</h1><p>Caixa, gastos, dívidas, vencimentos e calendário</p></header>
 <main>
 <section id="login" class="card">
 <h2>Entrar</h2>
@@ -88,6 +139,7 @@ canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid va
 <section id="app" class="hidden">
 <nav class="tabs">
 <button class="tab" data-p="painel">Painel</button>
+<button class="tab sec" data-p="cal">Calendário</button>
 <button class="tab sec" data-p="meses">Meses</button>
 <button class="tab sec" data-p="dividas">Dívidas</button>
 <button class="tab sec" data-p="venc">Vencimentos</button>
@@ -175,6 +227,31 @@ canvas#invGraf{width:100%;margin-top:14px;background:#fbfdff;border:1px solid va
 <div id="simRes" class="muted" style="margin-top:8px"></div>
 <p class="muted">Simulação é estimativa com taxa constante, antes de imposto. Não é promessa.</p></div>
 </div>
+<div id="pg-cal" class="hidden">
+<div class="card"><h3>Calendário · janeiro de 2027</h3>
+<p class="muted">Escala da Pregaria, centro espírita, treino, leitura, Duolingo e vencimentos do mês. Toca num dia para ver o detalhe e marcar as tarefas concluídas.</p>
+<div class="cal-semana"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+<div class="cal-grelha" id="calGrelha"></div>
+<div class="cal-legenda">
+<span><i class="cal-amostra" style="background:#e2f2e4"></i>Folga</span>
+<span><i class="cal-amostra" style="background:#dbe8ff"></i>RP1</span>
+<span><i class="cal-amostra" style="background:#fdebd7"></i>REP</span>
+<span><i class="cal-amostra" style="background:#ece5fb"></i>A</span>
+<span>🕊 centro espírita</span>
+<span>€ vencimento</span>
+<span>★ compromisso</span>
+<span>contorno azul = hoje</span>
+</div></div>
+<div class="card" id="calDetalhe"><h3>Detalhe do dia</h3><div id="calDiaDetalhe" class="muted">Toca num dia do calendário.</div></div>
+<div class="card"><h3>Centro espírita e janeiro sem dia fechado</h3>
+<p><b>Associação Espírita da Figueira da Foz</b><br>
+<span class="muted">Segunda e sexta 19h–22h · quinta 14h–16h30. Em janeiro, encaixa nas segundas de folga: <b>11, 18 e 25</b>, 19h–22h, palestra e passe.</span></p>
+<div class="row"><span>Renda<br><span class="muted">janeiro, dia por fechar aqui</span></span><b>€270,00</b></div>
+<div class="row"><span>Pensão Aurora<br><span class="muted">20% do que cai</span></span><b>20%</b></div>
+<div class="row"><span>Segurança Social<br><span class="muted">janeiro, dia por fechar</span></span><b>€122,08</b></div>
+<div class="row"><span>Danilo<br><span class="muted">janeiro, dia por fechar</span></span><b>€55,00</b></div>
+</div>
+</div>
 <button class="sec" id="btnOut">Sair</button>
 </section>
 </main>
@@ -237,7 +314,7 @@ function verMes(m){
   ${doMes.map(l=>`<div class="row"><span>${l.data} · ${l.descricao}<br><span class="muted">${l.conta||""} ${l.categoria||""}</span></span><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b></div>`).join("")||'<p class="muted">Sem lançamentos neste mês.</p>'}`;
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  ["painel","meses","dividas","venc","invest"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
+  ["painel","cal","meses","dividas","venc","invest"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("sec",x!==b));
 });
 
@@ -363,6 +440,205 @@ function renderVenc(){
  $("vencAlertas").innerHTML=alertas.length?`<p class="neg"><b>Atenção:</b> ${alertas.join(", ")} vence em 1 a 2 dias ou já venceu.</p>`:"";
  document.querySelectorAll("[data-venc]").forEach(b=>b.onclick=()=>{vencEstado[b.dataset.venc]=!vencEstado[b.dataset.venc];localStorage.setItem("vencimentosEstado",JSON.stringify(vencEstado));renderVenc();});
 }
+
+// Calendário janeiro 2027 (v17) + tarefas clicáveis (v18)
+const CAL_FOLGA=[5,6,10,11,12,18,25,30,31];
+const CAL_RP1=[1,2,7,8,9,19,22,23];
+const CAL_REP=[3,4,13,14,15,16,17,20,21,26,27,28,29];
+const CAL_CENTRO=[11,18,25];
+const CAL_EVENTOS={
+ 3:[{marca:"★",texto:"Lembrete: comprar presente do amigo secreto (até €20)"}],
+ 5:[{marca:"★",texto:"Amigo secreto: presente até €20"}],
+ 8:[{marca:"€",texto:"Salário"},{marca:"€",texto:"Amigo: €19"}],
+ 12:[{marca:"€",texto:"Último dia de inscrição na Corrida dos Reis: €20"}],
+ 16:[{marca:"★",texto:"Corrida dos Reis, 10 km, Figueira da Foz"}],
+ 30:[{marca:"€",texto:"Amazon Prime: €4,99"}]
+};
+function calTipo(dia){
+ if(CAL_FOLGA.includes(dia))return{cod:"Folga",classe:"cal-folga",turno:"Folga"};
+ if(CAL_RP1.includes(dia))return{cod:"RP1",classe:"cal-rp1",turno:"RP1 · 12:15–15:45 e 19:15–23:45"};
+ if(CAL_REP.includes(dia))return{cod:"REP",classe:"cal-rep",turno:"REP · 11:30–15:00 e 19:15–23:45"};
+ return{cod:"A",classe:"cal-a",turno:"A · 13:00–15:00, 15:30–19:30 e 20:00–22:00"};
+}
+// Atividades do dia com horário. Turno é informativo, não marcável.
+function calAtividades(dia){
+ const a=[{id:"oracao",hora:"09:00",titulo:"Oração da manhã",marcavel:true}];
+ if(CAL_FOLGA.includes(dia)){
+  a.push({id:"corrida",hora:"10:00",titulo:"Corrida",detalhe:"se não chover",marcavel:true});
+  a.push({id:"leitura",hora:"15:45",titulo:"Leitura de «O Passado Cura»",marcavel:true});
+  a.push({id:"duolingo",hora:"16:15",titulo:"Duolingo italiano, uma lição",marcavel:true});
+ }else if(CAL_RP1.includes(dia)){
+  a.push({id:"ginasio",hora:"10:00–11:30",titulo:"Ginásio",marcavel:true});
+  a.push({id:"turno1",hora:"12:15–15:45",titulo:"Trabalho (RP1)",marcavel:false});
+  a.push({id:"leitura",hora:"15:45",titulo:"Leitura de «O Passado Cura»",detalhe:"pausa da tarde",marcavel:true});
+  a.push({id:"duolingo",hora:"16:15",titulo:"Duolingo italiano, uma lição",detalhe:"pausa da tarde",marcavel:true});
+  a.push({id:"turno2",hora:"19:15–23:45",titulo:"Trabalho (RP1)",marcavel:false});
+ }else if(CAL_REP.includes(dia)){
+  a.push({id:"ginasio",hora:"10:00–11:00",titulo:"Ginásio",marcavel:true});
+  a.push({id:"turno1",hora:"11:30–15:00",titulo:"Trabalho (REP)",marcavel:false});
+  a.push({id:"leitura",hora:"15:00",titulo:"Leitura de «O Passado Cura»",detalhe:"pausa da tarde",marcavel:true});
+  a.push({id:"duolingo",hora:"15:30",titulo:"Duolingo italiano, uma lição",detalhe:"pausa da tarde",marcavel:true});
+  a.push({id:"turno2",hora:"19:15–23:45",titulo:"Trabalho (REP)",marcavel:false});
+ }else{
+  a.push({id:"leitura",hora:"10:00",titulo:"Leitura de «O Passado Cura»",detalhe:"antes das 13:00",marcavel:true});
+  a.push({id:"duolingo",hora:"10:30",titulo:"Duolingo italiano, uma lição",detalhe:"antes das 13:00",marcavel:true});
+  a.push({id:"turno1",hora:"13:00–15:00 · 15:30–19:30 · 20:00–22:00",titulo:"Trabalho (A)",marcavel:false});
+ }
+ if(CAL_CENTRO.includes(dia))a.push({id:"centro",hora:"19:00–22:00",titulo:"Associação Espírita da Figueira da Foz, palestra e passe",detalhe:"porta fecha às 20h50",marcavel:true});
+ return a;
+}
+function calCentroNota(dia){
+ const semana=new Date(2027,0,dia).getDay(); // 0 dom, 1 seg, 4 qui, 5 sex
+ if(CAL_CENTRO.includes(dia))return "Centro espírita hoje, 19h–22h: palestra e passe. Porta fecha às 20h50.";
+ if(semana===1||semana===5)return "Centro espírita abre 19h–22h, mas estás de turno à noite.";
+ if(semana===4)return "Centro espírita abre 14h–16h30, mas bate no turno do almoço.";
+ return "";
+}
+// Estado das tarefas, guardado neste telemóvel por data + tarefa.
+// {tarefas:{"2027-01-11|oracao":{estado:"concluida"|"nao"|"remarcada",motivo,paraData,paraHora}},
+//  remarcadas:[{id,titulo,detalhe,data,hora,origemData,estado,motivo}]}
+let calEstado;
+try{calEstado=JSON.parse(localStorage.getItem("calTarefasV18")||"null")||{tarefas:{},remarcadas:[]};}
+catch(e){calEstado={tarefas:{},remarcadas:[]};}
+if(!calEstado.tarefas)calEstado.tarefas={};
+if(!Array.isArray(calEstado.remarcadas))calEstado.remarcadas=[];
+function calGuardar(){localStorage.setItem("calTarefasV18",JSON.stringify(calEstado));}
+const calDataISO=dia=>"2027-01-"+String(dia).padStart(2,"0");
+const calEsc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function calDataCurta(iso){const p=String(iso||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso;}
+// Lista de tarefas marcáveis de um dia: atividades + remarcadas que caem nesse dia.
+function calTarefasDoDia(dia){
+ const iso=calDataISO(dia);
+ const base=calAtividades(dia).filter(a=>a.marcavel).map(a=>({
+  chave:iso+"|"+a.id,hora:a.hora,titulo:a.titulo,detalhe:a.detalhe||"",
+  estado:(calEstado.tarefas[iso+"|"+a.id]||{}).estado||"pendente",
+  motivo:(calEstado.tarefas[iso+"|"+a.id]||{}).motivo||"",
+  paraData:(calEstado.tarefas[iso+"|"+a.id]||{}).paraData||"",
+  paraHora:(calEstado.tarefas[iso+"|"+a.id]||{}).paraHora||"",remarcadaId:null
+ }));
+ const extras=calEstado.remarcadas.filter(r=>r.data===iso).map(r=>({
+  chave:"remarcada|"+r.id,hora:r.hora||"",titulo:r.titulo,
+  detalhe:"remarcada de "+calDataCurta(r.origemData),
+  estado:r.estado||"pendente",motivo:r.motivo||"",paraData:"",paraHora:"",remarcadaId:r.id
+ }));
+ return base.concat(extras);
+}
+function calProgresso(dia){
+ const tarefas=calTarefasDoDia(dia).filter(t=>t.estado!=="remarcada");
+ return{feitas:tarefas.filter(t=>t.estado==="concluida").length,total:tarefas.length};
+}
+function calTarefaHTML(t){
+ const feita=t.estado==="concluida",remarcada=t.estado==="remarcada";
+ const selo=feita?'<span class="tarefa-selo tarefa-selo-ok">Concluída ✓</span>'
+  :remarcada?`<span class="tarefa-selo tarefa-selo-rem">Remarcada para ${calDataCurta(t.paraData)}${t.paraHora?" às "+calEsc(t.paraHora):""}</span>`
+  :t.estado==="nao"?'<span class="tarefa-selo tarefa-selo-nao">Não concluída</span>':"";
+ const controlos=remarcada?"":`
+  <details class="tarefa-mais">
+   <summary>Não concluí / remarcar</summary>
+   <label>Motivo de não concluir
+    <textarea data-motivo="${calEsc(t.chave)}" rows="2" placeholder="Ex.: turno atrasou, chuva, cansaço">${calEsc(t.motivo)}</textarea></label>
+   <button type="button" class="sec tarefa-btn" data-acao="motivo" data-chave="${calEsc(t.chave)}">Guardar motivo</button>
+   <label>Remarcar para (dia e hora)
+    <span class="tarefa-remarcar"><input type="date" data-rem-data="${calEsc(t.chave)}"><input type="time" data-rem-hora="${calEsc(t.chave)}"></span></label>
+   <button type="button" class="sec tarefa-btn" data-acao="remarcar" data-chave="${calEsc(t.chave)}" data-titulo="${calEsc(t.titulo)}">Remarcar tarefa</button>
+  </details>`;
+ return `<div class="tarefa${feita?" tarefa-ok":""}${remarcada?" tarefa-remarcada":""}">
+  <button type="button" class="tarefa-check" data-acao="concluir" data-chave="${calEsc(t.chave)}" ${remarcada?"disabled":""} aria-label="${feita?"Desmarcar":"Concluir"}: ${calEsc(t.titulo)}">${feita?"✓":""}</button>
+  <div class="tarefa-corpo">
+   <div class="tarefa-titulo"><b>${calEsc(t.hora)}</b> · ${calEsc(t.titulo)}${t.detalhe?` <span class="muted">(${calEsc(t.detalhe)})</span>`:""}</div>
+   ${selo}
+   ${t.estado==="nao"&&t.motivo?`<div class="muted">Motivo: ${calEsc(t.motivo)}</div>`:""}
+   ${controlos}
+  </div></div>`;
+}
+function calAplicarEstado(chave,fn){
+ if(chave.startsWith("remarcada|")){
+  const r=calEstado.remarcadas.find(x=>String(x.id)===chave.split("|")[1]);
+  if(r)fn(r);
+ }else{
+  calEstado.tarefas[chave]=calEstado.tarefas[chave]||{};
+  fn(calEstado.tarefas[chave]);
+ }
+ calGuardar();renderCalendario();
+}
+let calSelecionado=(()=>{const h=new Date();return h.getFullYear()===2027&&h.getMonth()===0?h.getDate():1;})();
+function calDetalhe(dia){
+ calSelecionado=dia;
+ document.querySelectorAll(".cal-dia[data-dia]").forEach(b=>b.classList.toggle("cal-sel",Number(b.dataset.dia)===dia));
+ const data=new Date(2027,0,dia);
+ const diaSemana=data.toLocaleDateString("pt-PT",{weekday:"long"});
+ const tipo=calTipo(dia);
+ const eventos=CAL_EVENTOS[dia]||[];
+ const centro=calCentroNota(dia);
+ const prog=calProgresso(dia);
+ const pct=prog.total?Math.round(prog.feitas/prog.total*100):0;
+ const tarefas=calTarefasDoDia(dia);
+ const porChave={};tarefas.forEach(t=>porChave[t.chave]=t);
+ const iso=calDataISO(dia);
+ const linhaDia=calAtividades(dia).map(a=>{
+  if(!a.marcavel)return `<div class="tarefa tarefa-turno"><span class="tarefa-turno-icone" aria-hidden="true">•</span><div class="tarefa-corpo"><div class="tarefa-titulo"><b>${calEsc(a.hora)}</b> · ${calEsc(a.titulo)} <span class="muted">(turno, informativo)</span></div></div></div>`;
+  return calTarefaHTML(porChave[iso+"|"+a.id]);
+ }).join("");
+ const extras=tarefas.filter(t=>t.remarcadaId!==null);
+ const foraDeJaneiro=calEstado.remarcadas.filter(r=>!(r.data||"").startsWith("2027-01-")&&r.estado!=="concluida");
+ $("calDiaDetalhe").innerHTML=
+  `<h4 style="margin:0 0 8px;color:#10233f">${dia} de janeiro de 2027 · ${diaSemana}</h4>
+   <p><span class="cal-selo${tipo.cod==="Folga"?" cal-selo-folga":""}">${tipo.turno}</span>${CAL_CENTRO.includes(dia)?' <span class="cal-selo cal-selo-centro">🕊 centro espírita 19h–22h</span>':""}</p>
+   <div class="tarefa-progresso"><b>Tarefas do dia: ${prog.feitas}/${prog.total} concluídas</b>
+    <div class="tarefa-barra"><div style="width:${pct}%"></div></div></div>
+   ${centro?`<p>${centro}</p>`:""}
+   ${eventos.length?`<h4>Compromissos e vencimentos</h4><ul class="cal-lista">${eventos.map(e=>`<li>${e.marca} ${e.texto}</li>`).join("")}</ul>`:""}
+   <h4>Atividades e tarefas</h4>
+   <p class="muted">Toca no quadrado para concluir, fica verde com ✓. Se não der, abre «Não concluí / remarcar», escreve o motivo ou escolhe outro dia e hora.</p>
+   ${linhaDia}
+   ${extras.length?`<h4>Remarcadas para este dia</h4>${extras.map(calTarefaHTML).join("")}`:""}
+   ${foraDeJaneiro.length?`<h4>Remarcadas para fora de janeiro</h4><ul class="cal-lista">${foraDeJaneiro.map(r=>`<li>${calDataCurta(r.data)}${r.hora?" às "+calEsc(r.hora):""} · ${calEsc(r.titulo)} <span class="muted">(de ${calDataCurta(r.origemData)})</span></li>`).join("")}</ul>`:""}`;
+ document.querySelectorAll("#calDiaDetalhe [data-acao]").forEach(b=>b.onclick=()=>{
+  const chave=b.dataset.chave;
+  if(b.dataset.acao==="concluir"){
+   calAplicarEstado(chave,e=>{e.estado=e.estado==="concluida"?"pendente":"concluida";});
+  }else if(b.dataset.acao==="motivo"){
+   const campo=document.querySelector(`#calDiaDetalhe [data-motivo="${CSS.escape(chave)}"]`);
+   const motivo=campo?campo.value.trim():"";
+   calAplicarEstado(chave,e=>{e.motivo=motivo;if(e.estado!=="concluida")e.estado=motivo?"nao":"pendente";});
+  }else if(b.dataset.acao==="remarcar"){
+   const campoData=document.querySelector(`#calDiaDetalhe [data-rem-data="${CSS.escape(chave)}"]`);
+   const campoHora=document.querySelector(`#calDiaDetalhe [data-rem-hora="${CSS.escape(chave)}"]`);
+   const novaData=campoData?campoData.value:"";
+   const novaHora=campoHora?campoHora.value:"";
+   if(!novaData){alert("Escolhe o dia para onde remarcar.");return;}
+   const campoMotivo=document.querySelector(`#calDiaDetalhe [data-motivo="${CSS.escape(chave)}"]`);
+   const motivo=campoMotivo?campoMotivo.value.trim():"";
+   if(chave.startsWith("remarcada|")){
+    // Remarcar outra vez: muda a data/hora da própria tarefa remarcada.
+    calAplicarEstado(chave,e=>{e.data=novaData;if(novaHora)e.hora=novaHora;e.estado="pendente";if(motivo)e.motivo=motivo;});
+   }else{
+    calEstado.remarcadas.push({id:Date.now(),titulo:b.dataset.titulo,data:novaData,hora:novaHora,origemData:chave.split("|")[0],estado:"pendente",motivo:""});
+    calAplicarEstado(chave,e=>{e.estado="remarcada";e.paraData=novaData;e.paraHora=novaHora;if(motivo)e.motivo=motivo;});
+   }
+  }
+ });
+}
+function renderCalendario(){
+ const hoje=new Date();
+ const hojeEmJaneiro=hoje.getFullYear()===2027&&hoje.getMonth()===0;
+ let html="";
+ // 1 de janeiro de 2027 é sexta-feira: 4 células vazias (seg a qui)
+ for(let i=0;i<4;i++)html+='<span class="cal-dia cal-vazio" aria-hidden="true"></span>';
+ for(let dia=1;dia<=31;dia++){
+  const tipo=calTipo(dia);
+  const prog=calProgresso(dia);
+  const completo=prog.total>0&&prog.feitas===prog.total;
+  const marcas=[CAL_CENTRO.includes(dia)?"🕊":"",...((CAL_EVENTOS[dia]||[]).map(e=>e.marca)),completo?"✓":""].filter(Boolean).join(" ");
+  const classes=["cal-dia",tipo.classe,hojeEmJaneiro&&hoje.getDate()===dia?"cal-hoje":""].join(" ");
+  html+=`<button type="button" class="${classes}" data-dia="${dia}" aria-label="${dia} de janeiro de 2027, ${tipo.turno}${CAL_CENTRO.includes(dia)?", centro espírita 19h às 22h":""}, tarefas ${prog.feitas} de ${prog.total} concluídas"><span class="cal-num">${dia}</span><span class="cal-cod">${tipo.cod}</span><span class="cal-marcas">${marcas}</span></button>`;
+ }
+ $("calGrelha").innerHTML=html;
+ document.querySelectorAll(".cal-dia[data-dia]").forEach(b=>b.onclick=()=>calDetalhe(Number(b.dataset.dia)));
+ calDetalhe(calSelecionado);
+}
+renderCalendario();
+
 renderVenc();
 renderInv();renderCaixas();
 
