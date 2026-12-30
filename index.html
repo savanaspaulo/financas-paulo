@@ -33,10 +33,11 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <div id="msg"></div>
 </section>
 <section id="app" class="hidden">
-<nav style="display:flex;gap:8px;margin-bottom:14px">
+<nav style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
 <button class="tab" data-p="painel">Painel</button>
 <button class="tab sec" data-p="meses">Meses</button>
 <button class="tab sec" data-p="dividas">Dívidas</button>
+<button class="tab sec" data-p="venc">Vencimentos</button>
 <button class="tab sec" data-p="invest">Investimentos</button>
 </nav>
 <div id="pg-painel">
@@ -50,6 +51,16 @@ button.sec{background:#dbe8ff;color:#0b3d91}
 <button id="btnAdd">Registar</button><div id="msg2"></div></div>
 <div class="card"><h3>Lançamentos recentes</h3><div id="lista"></div></div>
 </div><div id="pg-meses" class="hidden"><div class="card"><h3>Meses</h3><div id="meses"></div></div><div class="card" id="mesdetalhe"><h3>Estatística do mês</h3><div id="messtats" class="muted">Escolhe um mês acima.</div></div></div><div id="pg-dividas" class="hidden"><div class="card"><h3>Dívidas</h3><div id="dividas"></div></div></div>
+<div id="pg-venc" class="hidden">
+<div class="card"><h3>Vencimentos</h3>
+<p class="muted">Pagamentos conhecidos. Marca pago quando sair o dinheiro; o estado fica guardado neste telemóvel. Alerta aparece 1 a 2 dias antes do vencimento e enquanto estiver vencido por pagar.</p>
+<div id="vencAlertas"></div><div id="vencTotal" style="margin:10px 0"></div><div id="vencLista"></div></div>
+<div class="card"><h3>Contestadas, sem alerta de pagamento</h3>
+<p class="muted">Não pagar sem decisão e resposta escrita. Ficam aqui só para não se perderem de vista.</p>
+<div class="row"><span>MEO via Intrum<br><span class="muted">contestada, reforço enviado 29/12/2026</span></span><b>€676,73</b></div>
+<div class="row"><span>PAIR Finance / Klarna<br><span class="muted">proposta de €153,26 com anulação de €11,88</span></span><b>€165,14</b></div>
+<div class="row"><span>Fitness UP<br><span class="muted">cancelamento confirmado, €75 contestados</span></span><b>€75,00</b></div>
+</div></div>
 <button class="sec" id="btnOut"<div id="pg-invest" class="hidden">
 <div class="card"><h3>Investimentos</h3>
 <p class="muted">Aba educativa, em reais e regras do Brasil. Estimativas não são promessa de rentabilidade. Taxas de referência pesquisadas em 29/12/2026: Selic meta 13,75% ao ano e CDI 13,65% ao ano (Banco Central, dados de 28/12/2026). Confirma sempre a taxa na tela da corretora antes de aplicar.</p>
@@ -173,7 +184,7 @@ function verMes(m){
   ${doMes.map(l=>`<div class="row"><span>${l.data} · ${l.descricao}<br><span class="muted">${l.conta||""} ${l.categoria||""}</span></span><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b></div>`).join("")||'<p class="muted">Sem lançamentos neste mês.</p>'}`;
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  ["painel","meses","dividas","invest"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
+  ["painel","meses","dividas","venc","invest"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("sec",x!==b));
 });
 
@@ -256,6 +267,50 @@ function renderCaixas(){
   });
 }
 $("caixasCambio").onchange=()=>{caixasEstado._cambio=Math.max(0.01,parseFloat($("caixasCambio").value)||6);caixasGuardar();renderCaixas();};
+
+// Vencimentos
+const VENC=[
+ {id:"renda",nome:"Renda",valor:270,moeda:"EUR",dia:1,nota:"mensal, dia 1"},
+ {id:"pensao",nome:"Pensão Aurora",valor:150,moeda:"EUR",dia:8,nota:"20% do salário; dezembro foram €150, valor varia com o que cai"},
+ {id:"segsocial",nome:"Segurança Social",valor:122.08,moeda:"EUR",dia:null,nota:"€102,08 acordo + €20 recibos verdes; em janeiro, dia por fechar, até fev/mar 2027"},
+ {id:"danilo",nome:"Danilo",valor:55,moeda:"EUR",data:"2027-01-31",nota:"última prestação em janeiro de 2027"},
+ {id:"amigo",nome:"Amigo",valor:19,moeda:"EUR",dia:8,nota:"mensal dia 8; €38 acumulados por pagar"},
+ {id:"prime",nome:"Amazon Prime",valor:4.99,moeda:"EUR",dia:30,nota:"mensal, cobrado a 30/12/2026"},
+ {id:"nubank",nome:"Nubank parcela",valor:106.77,moeda:"BRL",dia:8,desde:"2027-02",nota:"10 parcelas desde 08/02/2027"},
+ {id:"mei",nome:"MEI multas MAED",valor:186.12,moeda:"BRL",data:"2027-02-19",nota:"vencimento 19/02/2027"}
+];
+let vencEstado=JSON.parse(localStorage.getItem("vencimentosEstado")||"{}");
+function vencData(v,ref){ if(v.data)return new Date(v.data+"T12:00:00"); if(!v.dia)return null;
+ let d=new Date(ref.getFullYear(),ref.getMonth(),Math.min(v.dia,28),12);
+ if(v.desde){const [y,m]=v.desde.split("-").map(Number);const ini=new Date(y,m-1,Math.min(v.dia,28),12); if(d<ini)return ini;}
+ return d;}
+function vencChave(v,d){return v.data?v.id:v.id+"_"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function renderVenc(){
+ const hoje=new Date(); hoje.setHours(12,0,0,0);
+ let totEUR=0,totBRL=0,pagoEUR=0,alertas=[];
+ const linhas=VENC.map(v=>{
+  const d=vencData(v,hoje); const chave=d?vencChave(v,d):v.id+"_"+hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0");
+  const pago=!!vencEstado[chave];
+  const nesteMes=!d||(d.getFullYear()===hoje.getFullYear()&&d.getMonth()===hoje.getMonth());
+  if(nesteMes){ if(v.moeda==="EUR"){totEUR+=v.valor; if(pago)pagoEUR+=v.valor;} else totBRL+=v.valor; }
+  let quando=v.data?("até "+v.data.split("-").reverse().join("/")):(v.dia?("dia "+v.dia):"dia por fechar");
+  let selo="";
+  if(d&&!pago){const dias=Math.round((d-hoje)/86400000);
+    if(dias<0){selo=`<b class="neg">vencido há ${-dias} dia(s)</b>`;alertas.push(v.nome);}
+    else if(dias<=2){selo=`<b class="neg">${dias===0?"vence hoje":"vence em "+dias+" dia(s)"}</b>`;alertas.push(v.nome);}}
+  return `<div class="row"><span>${v.nome}<br><span class="muted">${quando} · ${v.nota}</span>${selo?"<br>"+selo:""}</span>
+   <span style="text-align:right"><b>${eur(v.valor,v.moeda)}</b><br>
+   <button class="${pago?"":"sec"}" style="width:auto;padding:7px 12px;font-size:14px;margin-top:6px" data-venc="${chave}">${pago?"Pago ✓":"Marcar pago"}</button></span></div>`;
+ }).join("");
+ $("vencLista").innerHTML=linhas;
+ $("vencTotal").innerHTML=`<div class="row"><span>Total do mês em euros</span><b>${eur(totEUR)}</b></div>
+  <div class="row"><span>Já pago em euros</span><b class="pos">${eur(pagoEUR)}</b></div>
+  <div class="row"><span>Falta pagar em euros</span><b class="neg">${eur(totEUR-pagoEUR)}</b></div>`+
+  (totBRL?`<div class="row"><span>Total do mês em reais</span><b>${eur(totBRL,"BRL")}</b></div>`:"");
+ $("vencAlertas").innerHTML=alertas.length?`<p class="neg"><b>Atenção:</b> ${alertas.join(", ")} vence em 1 a 2 dias ou já venceu.</p>`:"";
+ document.querySelectorAll("[data-venc]").forEach(b=>b.onclick=()=>{vencEstado[b.dataset.venc]=!vencEstado[b.dataset.venc];localStorage.setItem("vencimentosEstado",JSON.stringify(vencEstado));renderVenc();});
+}
+renderVenc();
 renderInv();renderCaixas();
 
 sb.auth.getSession().then(({data})=>show(data.session?.user||null));
