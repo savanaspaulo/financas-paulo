@@ -172,6 +172,19 @@ input,select,.tarefa-mais textarea{border-radius:16px;background:#fff}
 .data-hora{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #btnCriarTarefa{background:#10233f;min-height:54px}
 @media(max-width:380px){.progresso-anel{width:88px;height:88px}.progresso-anel>span{width:68px;height:68px;font-size:18px}.cal-pill b{width:26px;height:26px}}
+
+/* Dashboard e áreas Vida/Finanças (v21) */
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.area-card{text-align:left;min-height:132px;border-radius:24px;padding:18px;color:#fff;background:linear-gradient(145deg,#0b4ea2,#10233f);box-shadow:var(--sombra);border:0;width:100%}
+.area-card.financas{background:linear-gradient(145deg,#10233f,#155e9c)}
+.area-card .area-icone{font-size:28px;display:block;margin-bottom:8px}
+.area-card b{font-size:24px;display:block;line-height:1.1}
+.area-card span{font-size:13px;line-height:1.35;opacity:.92;display:block;margin-top:6px}
+.area-card.ativa{outline:3px solid #7fc48d;outline-offset:2px}
+.dash-grid{display:grid;grid-template-columns:1fr;gap:0}
+.dash-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dash-atalhos button{margin:0}
+@media(max-width:380px){.areas{gap:9px}.area-card{min-height:122px;padding:15px}.area-card b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -185,15 +198,29 @@ input,select,.tarefa-mais textarea{border-radius:16px;background:#fff}
 <div id="msg"></div>
 </section>
 <section id="app" class="hidden">
-<nav class="tabs">
-<button class="tab" data-p="painel">Painel</button>
-<button class="tab sec" data-p="cal">Calendário</button>
-<button class="tab sec" data-p="meses">Meses</button>
-<button class="tab sec" data-p="dividas">Dívidas</button>
-<button class="tab sec" data-p="venc">Vencimentos</button>
-<button class="tab sec" data-p="invest">Investimentos</button>
+<div class="areas" aria-label="Áreas do Paulo OS">
+<button type="button" class="area-card vida" id="areaVida"><span class="area-icone" aria-hidden="true">◉</span><b>Vida</b><span>Tarefas, calendário, atividades e hábitos</span></button>
+<button type="button" class="area-card financas" id="areaFinancas"><span class="area-icone" aria-hidden="true">€</span><b>Finanças</b><span>Caixa, gastos, dívidas, vencimentos e investimentos</span></button>
+</div>
+<nav class="tabs" id="tabsNav">
+<button class="tab" data-p="dashboard" data-area="todas">Dashboard</button>
+<button class="tab sec" data-p="cal" data-area="vida">Calendário</button>
+<button class="tab sec" data-p="painel" data-area="financas">Painel</button>
+<button class="tab sec" data-p="meses" data-area="financas">Meses</button>
+<button class="tab sec" data-p="dividas" data-area="financas">Dívidas</button>
+<button class="tab sec" data-p="venc" data-area="financas">Vencimentos</button>
+<button class="tab sec" data-p="invest" data-area="financas">Investimentos</button>
 </nav>
-<div id="pg-painel">
+<div id="pg-dashboard">
+<div class="card"><h3>Dashboard</h3><p class="muted">Resumo de tudo ao entrar. Toca em Vida ou Finanças acima para ir à área certa.</p><div id="dashProgresso"></div></div>
+<div class="card"><h3>Próxima atividade</h3><div id="dashProxima" class="muted">A calcular…</div>
+<div class="dash-atalhos"><button type="button" id="dashNovaTarefa">+ Nova tarefa</button><button type="button" class="sec" id="dashVerCalendario">Ver calendário</button></div></div>
+<div class="card"><div class="muted">Caixa total</div><div class="big" id="dashCaixa">—</div><div id="dashContas"><p class="muted">A carregar contas…</p></div>
+<button type="button" class="sec" id="dashVerFinancas">Abrir Finanças</button></div>
+<div class="card"><h3>Próximo vencimento</h3><div id="dashVencimento" class="muted">A calcular…</div></div>
+<div class="card"><h3>Dívidas, resumo</h3><div id="dashDividas" class="muted">A carregar dívidas…</div></div>
+</div>
+<div id="pg-painel" class="hidden">
 <div class="progresso-escuro"><div class="cabecalho-mais"><h4 id="painelProgTitulo">Progresso do dia</h4><button type="button" class="btn-mais" data-nova-tarefa aria-label="Nova tarefa">+</button></div><div id="painelProgresso"></div></div>
 <div class="card"><div class="muted">Saldo das contas registadas</div><div class="big" id="saldo">—</div><div id="contas"></div></div>
 <div class="card"><h3>Novo lançamento</h3>
@@ -323,14 +350,15 @@ const lembrarGuardado=localStorage.getItem("lembrar")!=="0";
 const sb = supabase.createClient("https://gooeuxlmfllfcjnaxrjl.supabase.co","sb_publishable_mCHod-3GkmyrycLqmmcxCw_k9dLhFxB",{auth:{persistSession:true,storage:lembrarGuardado?localStorage:sessionStorage}});
 const $=id=>document.getElementById(id);
 const eur=(v,c="EUR")=>Number(v).toLocaleString("pt-PT",{style:"currency",currency:c||"EUR"});
-let ALL=[];
+let ALL=[];let CONTAS=[];let DIVIDAS=[];
 async function refresh(){
   const {data:contas}=await sb.from("contas").select("*").order("nome");
   const {data:lanc}=await sb.from("lancamentos").select("*").order("data",{ascending:false}).order("criado_em",{ascending:false}).limit(1000); ALL=lanc||[]; renderMeses(); renderInvConta(); if(typeof renderCaixas==="function")renderCaixas();
   const {data:divs}=await sb.from("dividas").select("*").order("credor");
-  let total=0; $("contas").innerHTML=(contas||[]).map(c=>{total+=Number(c.saldo);return `<div class="row"><span>${c.nome}</span><b class="${c.saldo<0?"neg":""}">${eur(c.saldo)}</b></div>`}).join("")||'<p class="muted">Sem contas registadas.</p>';
+  CONTAS=contas||[];DIVIDAS=divs||[];let total=0; $("contas").innerHTML=(contas||[]).map(c=>{total+=Number(c.saldo);return `<div class="row"><span>${c.nome}</span><b class="${c.saldo<0?"neg":""}">${eur(c.saldo)}</b></div>`}).join("")||'<p class="muted">Sem contas registadas.</p>';
   $("saldo").textContent=eur(total);
   $("lista").innerHTML=(lanc||[]).map(l=>`<div class="row"><span>${l.data} · ${l.descricao}<br><span class="muted">${l.conta||""} ${l.categoria||""}</span></span><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b></div>`).join("")||'<p class="muted">Sem lançamentos.</p>';
+  if(typeof renderDashboard==="function")renderDashboard();
   $("dividas").innerHTML=(divs||[]).map(d=>`<div class="row"><span>${d.credor}<br><span class="muted">${d.estado||""}${d.parcela_mensal?" · "+eur(d.parcela_mensal,d.moeda)+"/mês":""}</span></span><b>${d.valor_total!=null?eur(d.valor_total,d.moeda):""}</b></div>`).join("")||'<p class="muted">Sem dívidas registadas.</p>';
 }
 async function show(user){
@@ -376,10 +404,29 @@ function verMes(m){
   <h4 style="margin:14px 0 4px;color:#10233f">Lançamentos do mês</h4>
   ${doMes.map(l=>`<div class="row"><span>${l.data} · ${l.descricao}<br><span class="muted">${l.conta||""} ${l.categoria||""}</span></span><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b></div>`).join("")||'<p class="muted">Sem lançamentos neste mês.</p>'}`;
 }
+let areaAtual="todas";
+function mostrarPagina(pagina){
+  ["dashboard","painel","cal","meses","dividas","venc","invest"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==pagina));
+  document.querySelectorAll(".tab").forEach(x=>{
+    x.classList.toggle("sec",x.dataset.p!==pagina);
+    x.classList.toggle("hidden",!(areaAtual==="todas"||x.dataset.area==="todas"||x.dataset.area===areaAtual));
+  });
+  $("areaVida").classList.toggle("ativa",areaAtual==="vida");
+  $("areaFinancas").classList.toggle("ativa",areaAtual==="financas");
+  if(pagina==="dashboard"&&typeof renderDashboard==="function")renderDashboard();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function abrirArea(area){
+  areaAtual=area;
+  mostrarPagina(area==="vida"?"cal":"painel");
+}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  ["painel","cal","meses","dividas","venc","invest"].forEach(p=>$("pg-"+p).classList.toggle("hidden",p!==b.dataset.p));
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("sec",x!==b));
+  if(b.dataset.p==="dashboard")areaAtual="todas";
+  else if(b.dataset.area&&b.dataset.area!=="todas")areaAtual=b.dataset.area;
+  mostrarPagina(b.dataset.p);
 });
+$("areaVida").onclick=()=>abrirArea("vida");
+$("areaFinancas").onclick=()=>abrirArea("financas");
 
 // Investimentos
 const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -501,7 +548,7 @@ function renderVenc(){
   <div class="row"><span>Falta pagar em euros</span><b class="neg">${eur(totEUR-pagoEUR)}</b></div>`+
   (totBRL?`<div class="row"><span>Total do mês em reais</span><b>${eur(totBRL,"BRL")}</b></div>`:"");
  $("vencAlertas").innerHTML=alertas.length?`<p class="neg"><b>Atenção:</b> ${alertas.join(", ")} vence em 1 a 2 dias ou já venceu.</p>`:"";
- document.querySelectorAll("[data-venc]").forEach(b=>b.onclick=()=>{vencEstado[b.dataset.venc]=!vencEstado[b.dataset.venc];localStorage.setItem("vencimentosEstado",JSON.stringify(vencEstado));renderVenc();});
+ document.querySelectorAll("[data-venc]").forEach(b=>b.onclick=()=>{vencEstado[b.dataset.venc]=!vencEstado[b.dataset.venc];localStorage.setItem("vencimentosEstado",JSON.stringify(vencEstado));renderVenc();if(typeof renderDashboard==="function")renderDashboard();});
 }
 
 // Calendário janeiro 2027 (v17) + tarefas clicáveis (v18)
@@ -643,7 +690,7 @@ function calAplicarEstado(chave,fn){
   calEstado.tarefas[chave]=calEstado.tarefas[chave]||{};
   fn(calEstado.tarefas[chave]);
  }
- calGuardar();renderCalendario();
+ calGuardar();renderCalendario();if(typeof renderDashboard==="function")renderDashboard();
 }
 function calProgressoHTML(prog,titulo){
  const pct=prog.total?Math.round(prog.feitas/prog.total*100):0;
@@ -774,6 +821,78 @@ $("btnCriarTarefa").onclick=()=>{
  renderCalendario();
 };
 renderCalendario();
+
+// Dashboard (v21): resumo ao logar, sem apagar áreas existentes.
+function dashDiaAtual(){
+ const h=new Date();
+ return h.getFullYear()===2027&&h.getMonth()===0?h.getDate():calSelecionado;
+}
+function dashProximaAtividade(){
+ const dia=dashDiaAtual();
+ const tarefas=calTarefasDoDia(dia).filter(t=>t.estado!=="concluida"&&t.estado!=="remarcada");
+ const ordenadas=tarefas.slice().sort((a,b)=>String(a.hora).localeCompare(String(b.hora)));
+ if(ordenadas.length){
+  const t=ordenadas[0];
+  return `<div class="row"><span><b>${calEsc(t.hora||"sem hora")}</b> · ${calEsc(t.titulo)}<br><span class="muted">${dia} de janeiro de 2027${t.detalhe?" · "+calEsc(t.detalhe):""}</span></span><b>${t.prioridade==="alta"?"Alta":t.prioridade==="baixa"?"Baixa":"Média"}</b></div>`;
+ }
+ return `<p class="muted">Tudo concluído neste dia. Boa, Paulo.</p>`;
+}
+function dashProximoVencimento(){
+ const hoje=new Date();hoje.setHours(12,0,0,0);
+ const candidatos=VENC.map(v=>{
+   const d=vencData(v,hoje);
+   const chave=d?vencChave(v,d):v.id+"_"+hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0");
+   return{v,d,pago:!!vencEstado[chave]};
+ }).filter(x=>!x.pago);
+ const comData=candidatos.filter(x=>x.d).sort((a,b)=>a.d-b.d);
+ const semData=candidatos.filter(x=>!x.d);
+ let html="";
+ if(comData.length){
+  const x=comData[0],dias=Math.round((x.d-hoje)/86400000);
+  const quando=dias<0?`vencido há ${-dias} dia(s)`:dias===0?"vence hoje":dias===1?"vence amanhã":`em ${dias} dias`;
+  html+=`<div class="row"><span><b>${x.v.nome}</b><br><span class="muted">${x.d.toLocaleDateString("pt-PT")} · ${quando}</span></span><b>${eur(x.v.valor,x.v.moeda)}</b></div>`;
+ }
+ if(semData.length)html+=semData.map(x=>`<div class="row"><span>${x.v.nome}<br><span class="muted">dia por fechar</span></span><b>${eur(x.v.valor,x.v.moeda)}</b></div>`).join("");
+ return html||'<p class="muted">Sem vencimentos por pagar registados.</p>';
+}
+function renderDashboard(){
+ const progEl=$("dashProgresso");if(!progEl)return;
+ const dia=dashDiaAtual();
+ progEl.innerHTML=calProgressoHTML(calProgresso(dia),"Progresso das tarefas · "+dia+" de janeiro");
+ $("dashProxima").innerHTML=dashProximaAtividade();
+ const ordem=["Reserva papel","Papel utilizável","Wise","Novo Banco"];
+ const contas=CONTAS.slice().sort((a,b)=>{
+   const ia=ordem.indexOf(a.nome),ib=ordem.indexOf(b.nome);
+   return (ia<0?99:ia)-(ib<0?99:ib)||String(a.nome).localeCompare(String(b.nome));
+ });
+ const total=contas.reduce((t,c)=>t+Number(c.saldo||0),0);
+ $("dashCaixa").textContent=contas.length?eur(total):"—";
+ $("dashContas").innerHTML=contas.length?contas.map(c=>`<div class="row"><span>${calEsc(c.nome)}</span><b class="${c.saldo<0?"neg":""}">${eur(c.saldo)}</b></div>`).join(""):'<p class="muted">Contas ainda a carregar ou sem contas registadas.</p>';
+ $("dashVencimento").innerHTML=dashProximoVencimento();
+ if(DIVIDAS.length){
+  const eurTot=DIVIDAS.filter(d=>(d.moeda||"EUR")==="EUR").reduce((t,d)=>t+Number(d.valor_total||0),0);
+  const brlTot=DIVIDAS.filter(d=>d.moeda==="BRL").reduce((t,d)=>t+Number(d.valor_total||0),0);
+  const contestadas=DIVIDAS.filter(d=>String(d.estado||"").toLowerCase().includes("contest")).length;
+  $("dashDividas").innerHTML=
+   `<div class="row"><span>Registos de dívidas</span><b>${DIVIDAS.length}</b></div>`+
+   (eurTot?`<div class="row"><span>Total registado em euros</span><b>${eur(eurTot)}</b></div>`:"")+
+   (brlTot?`<div class="row"><span>Total registado em reais</span><b>${eur(brlTot,"BRL")}</b></div>`:"")+
+   `<p class="muted">${contestadas?contestadas+" contestada(s), sem pagar sem decisão. ":""}Detalhe completo na área Finanças, separador Dívidas.</p>`;
+ }else{
+  $("dashDividas").innerHTML='<p class="muted">Dívidas ainda a carregar ou sem dívidas registadas.</p>';
+ }
+}
+$("dashVerCalendario").onclick=()=>abrirArea("vida");
+$("dashVerFinancas").onclick=()=>abrirArea("financas");
+$("dashNovaTarefa").onclick=()=>{
+ abrirArea("vida");
+ $("novaTarefaCard").classList.remove("hidden");
+ if(!$("ntData").value)$("ntData").value=calDataISO(calSelecionado);
+ $("novaTarefaCard").scrollIntoView({behavior:"smooth",block:"start"});
+ $("ntTitulo").focus();
+};
+
+renderDashboard();
 
 renderVenc();
 renderInv();renderCaixas();
