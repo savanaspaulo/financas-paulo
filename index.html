@@ -402,6 +402,23 @@ function linhaLancamento(l){
   const acoes=(l.id===null||l.id===undefined||l.id==="")?"":`<span class="lanc-acoes"><button type="button" class="lanc-btn" data-lanc-acao="editar" data-lanc-id="${esc(l.id)}" aria-label="Editar ${esc(l.descricao)}">Editar</button><button type="button" class="lanc-btn apagar" data-lanc-acao="apagar" data-lanc-id="${esc(l.id)}" aria-label="Apagar ${esc(l.descricao)}">Apagar</button></span>`;
   return `<div class="row lanc-row"><span>${esc(l.data)} · ${esc(l.descricao)}<br><span class="muted">${esc(l.conta||"")} ${esc(l.categoria||"")}</span></span><span class="lanc-valor-acoes"><b class="${l.tipo==="despesa"?"neg":"pos"}">${l.tipo==="despesa"?"−":"+"}${eur(l.valor)}</b>${acoes}</span></div>`;
 }
+
+const arred2=v=>Math.round((Number(v)+Number.EPSILON)*100)/100;
+const efeitoLancamento=(tipo,valor)=>tipo==="receita"?Number(valor):-Number(valor);
+async function ajustarSaldoConta(nomeConta,delta){
+  delta=arred2(delta);
+  if(!nomeConta||delta===0)return;
+  const {data,error}=await sb.from("contas").select("*").eq("nome",nomeConta).maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("Conta não encontrada nos saldos registados: "+nomeConta);
+  const novoSaldo=arred2(Number(data.saldo||0)+delta);
+  let q=sb.from("contas").update({saldo:novoSaldo});
+  q=(data.id!==null&&data.id!==undefined&&data.id!=="")?q.eq("id",data.id):q.eq("nome",nomeConta);
+  const {error:erroUpdate}=await q;
+  if(erroUpdate)throw erroUpdate;
+  const local=CONTAS.find(c=>c.nome===nomeConta);
+  if(local)local.saldo=novoSaldo;
+}
 function msgLancamentos(texto,erro){
   ["msgLista","msgMes","msg2"].forEach(id=>{const el=$(id);if(el){el.textContent=texto;el.className=erro?"msg-erro":"msg-ok";}});
 }
@@ -412,8 +429,15 @@ async function apagarLancamento(l,btn){
   try{
     const {error}=await sb.from("lancamentos").delete().eq("id",l.id);
     if(error)throw error;
+    try{
+      await ajustarSaldoConta(l.conta,-efeitoLancamento(l.tipo,l.valor));
+    }catch(erroSaldo){
+      await refresh();
+      msgLancamentos(`Apagado, mas o saldo de ${l.conta||"conta"} não foi revertido: `+(erroSaldo&&erroSaldo.message?erroSaldo.message:erroSaldo),true);
+      return;
+    }
     await refresh();
-    msgLancamentos(`Apagado: ${l.descricao} (${eur(l.valor)}).`,false);
+    msgLancamentos(`Apagado: ${l.descricao} (${eur(l.valor)}). Saldo de ${l.conta||"conta"} revertido.`,false);
   }catch(e){
     btn.disabled=false;btn.textContent=textoBtn;
     msgLancamentos("Não apagou: "+(e&&e.message?e.message:e),true);
@@ -427,13 +451,34 @@ async function editarLancamento(l,btn){
   if(novoValorTxt===null)return;
   const novoValor=parseFloat(String(novoValorTxt).trim().replace(/\s/g,"").replace(",","."));
   if(!(novoValor>0)){msgLancamentos("Não editou: escreve um valor maior que zero, ex.: 2,50.",true);return;}
-  if(novaDescricao.trim()===l.descricao&&novoValor===Number(l.valor)){msgLancamentos("Sem alterações.",false);return;}
+  const novoTipoTxt=prompt("Tipo (despesa ou receita):",l.tipo||"despesa");
+  if(novoTipoTxt===null)return;
+  const novoTipo=novoTipoTxt.trim().toLowerCase();
+  if(novoTipo!=="despesa"&&novoTipo!=="receita"){msgLancamentos("Não editou: o tipo tem de ser despesa ou receita.",true);return;}
+  const contasValidas=[...document.querySelectorAll("#conta option")].map(o=>o.value||o.textContent.trim());
+  const novaContaTxt=prompt("Conta ("+contasValidas.join(", ")+"):",l.conta||contasValidas[0]||"");
+  if(novaContaTxt===null)return;
+  const novaConta=contasValidas.find(c=>c.toLowerCase()===novaContaTxt.trim().toLowerCase());
+  if(!novaConta){msgLancamentos("Não editou: escolhe uma conta válida: "+contasValidas.join(", ")+".",true);return;}
+  if(novaDescricao.trim()===l.descricao&&novoValor===Number(l.valor)&&novoTipo===l.tipo&&novaConta===l.conta){msgLancamentos("Sem alterações.",false);return;}
   btn.disabled=true;const textoBtn=btn.textContent;btn.textContent="A guardar…";
   try{
-    const {error}=await sb.from("lancamentos").update({descricao:novaDescricao.trim(),valor:novoValor}).eq("id",l.id);
+    const {error}=await sb.from("lancamentos").update({descricao:novaDescricao.trim(),valor:novoValor,tipo:novoTipo,conta:novaConta}).eq("id",l.id);
     if(error)throw error;
+    try{
+      if(novaConta===l.conta){
+        await ajustarSaldoConta(novaConta,efeitoLancamento(novoTipo,novoValor)-efeitoLancamento(l.tipo,l.valor));
+      }else{
+        await ajustarSaldoConta(l.conta,-efeitoLancamento(l.tipo,l.valor));
+        await ajustarSaldoConta(novaConta,efeitoLancamento(novoTipo,novoValor));
+      }
+    }catch(erroSaldo){
+      await refresh();
+      msgLancamentos("Guardado, mas o saldo não foi ajustado por completo: "+(erroSaldo&&erroSaldo.message?erroSaldo.message:erroSaldo),true);
+      return;
+    }
     await refresh();
-    msgLancamentos(`Guardado: ${novaDescricao.trim()} (${eur(novoValor)}).`,false);
+    msgLancamentos(`Guardado: ${novaDescricao.trim()} (${eur(novoValor)}). Saldo sincronizado.`,false);
   }catch(e){
     btn.disabled=false;btn.textContent=textoBtn;
     msgLancamentos("Não guardou: "+(e&&e.message?e.message:e),true);
@@ -489,9 +534,25 @@ $("btnOut").onclick=async()=>{await sb.auth.signOut();show(null);};
 $("btnAdd").onclick=async()=>{
   const valor=parseFloat($("valor").value.replace(",","."));
   if(!$("desc").value.trim()||!(valor>0)){$("msg2").textContent="Preenche descrição e valor.";return;}
-  const {error}=await sb.from("lancamentos").insert({data:new Date().toISOString().slice(0,10),descricao:$("desc").value.trim(),valor,tipo:$("tipo").value,conta:$("conta").value,categoria:$("cat").value.trim()||null});
-  if(error){$("msg2").textContent="Erro: "+error.message;return;}
-  $("desc").value="";$("valor").value="";$("cat").value="";$("msg2").textContent="Registado.";refresh();
+  const tipo=$("tipo").value,conta=$("conta").value;
+  $("btnAdd").disabled=true;$("msg2").textContent="A registar e sincronizar saldo…";
+  try{
+    const {data:inserido,error}=await sb.from("lancamentos").insert({data:new Date().toISOString().slice(0,10),descricao:$("desc").value.trim(),valor,tipo,conta,categoria:$("cat").value.trim()||null}).select("id").single();
+    if(error)throw error;
+    try{
+      await ajustarSaldoConta(conta,efeitoLancamento(tipo,valor));
+    }catch(erroSaldo){
+      if(inserido&&inserido.id!==undefined)await sb.from("lancamentos").delete().eq("id",inserido.id);
+      throw new Error("lançamento anulado porque o saldo de "+conta+" não atualizou: "+(erroSaldo&&erroSaldo.message?erroSaldo.message:erroSaldo));
+    }
+    $("desc").value="";$("valor").value="";$("cat").value="";
+    await refresh();
+    $("msg2").textContent=`Registado. Saldo de ${conta} ${tipo==="despesa"?"diminuiu":"aumentou"} ${eur(valor)}.`;
+  }catch(e){
+    $("msg2").textContent="Erro: "+(e&&e.message?e.message:e);
+  }finally{
+    $("btnAdd").disabled=false;
+  }
 };
 const nomesMes=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 function renderMeses(){
